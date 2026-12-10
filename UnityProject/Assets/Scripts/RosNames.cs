@@ -31,4 +31,8 @@ public static class TeleopConventions
     public const string Hmd = "hmd_odom";
     public const string LeftController = "left_controller_odom";
     public const string RightController = "right_controller_odom";
+    // Hand tracking (QuestHandPublisher): wrist TF frames and the 26-joint PoseArray topics under the namespace.
+    public const string LeftHand = "left_hand_odom";
+    public const string RightHand = "right_hand_odom";
+    public const string HandJointsTopic = "quest/hand/{0}/joints";
 }

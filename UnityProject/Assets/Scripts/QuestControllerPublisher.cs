@@ -102,6 +102,9 @@ public class QuestControllerPublisher : MonoBehaviour
         ros.RegisterPublisher<TFMessageMsg>(tfTopicName);
         SetNamespace(robotNamespace);
 
+        // Hand tracking joints + wrist TF ride on the same connection (QuestHandPublisher)
+        if (GetComponent<QuestHandPublisher>() == null) gameObject.AddComponent<QuestHandPublisher>();
+
         _confirmedIp = ros.RosIPAddress;  // record what we are already connected to
         RestartRegistrationGate();
         AllocateMessages();
