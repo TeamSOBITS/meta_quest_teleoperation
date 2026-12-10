@@ -62,8 +62,7 @@ public class QuestHandPublisher : MonoBehaviour
 
     Side NewSide(string name, string frame)
     {
-        var topic = string.Format(TeleopConventions.HandJointsTopic, name);
-        topic = string.IsNullOrEmpty(_ns) ? "/" + topic : "/" + _ns + "/" + topic;
+        var topic = TopicFor(name);
         _ros.RegisterPublisher<PoseArrayMsg>(topic);
         var poses = new PoseMsg[JointCount];
         for (int i = 0; i < JointCount; i++)
@@ -81,9 +80,29 @@ public class QuestHandPublisher : MonoBehaviour
         };
     }
 
+    string TopicFor(string side)
+    {
+        var topic = string.Format(TeleopConventions.HandJointsTopic, side);
+        return string.IsNullOrEmpty(_ns) ? "/" + topic : "/" + _ns + "/" + topic;
+    }
+
+    // Follows QuestControllerPublisher.SetNamespace: the old robot gets "not tracked", then topics move.
+    void FollowNamespace()
+    {
+        if (_controller.robotNamespace == _ns) return;
+        foreach (var side in _sides) _ros.Publish(side.Topic, side.Empty);
+        _ns = _controller.robotNamespace;
+        foreach (var side in _sides)
+        {
+            side.Topic = TopicFor(side.Name);
+            _ros.RegisterPublisher<PoseArrayMsg>(side.Topic);
+        }
+    }
+
     void Update()
     {
         if (!publishHands || !_controller.controlRobot || !_controller.RegistrationReady) return;
+        FollowNamespace();
         _elapsed += Time.deltaTime;
         if (_elapsed < publishPeriod) return;
         _elapsed = 0;
