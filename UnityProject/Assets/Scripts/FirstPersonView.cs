@@ -111,6 +111,7 @@ public partial class FirstPersonView : MonoBehaviour
     {
         _images = images;
         _profile = profile;
+        ResetDelay();
 
         _model = RobotModel.Create(profile, transform);
         if (_model == null)
@@ -237,6 +238,8 @@ public partial class FirstPersonView : MonoBehaviour
         }
         else if (_model != null && _anchored && _panFrame != null)
             _model.Root.position += _anchorPoint - _panFrame.position;
+        StampedLateUpdate();
+        StereoLateUpdate();
 
         if (Time.unscaledTime >= _nextLog)
         {

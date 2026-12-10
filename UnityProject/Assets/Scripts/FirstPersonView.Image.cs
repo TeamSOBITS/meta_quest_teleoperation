@@ -35,6 +35,7 @@ public partial class FirstPersonView
         _canvasRt = _viewRt = _cardRt = null;
         _card = null; _view = null; _name = null; _badge = null; _rename = null;
         _quadFramed = false;
+        DestroyRightEye();
     }
 
     // Layout mode: the card's Rename button is available.
@@ -45,7 +46,8 @@ public partial class FirstPersonView
 
     void BuildQuad()
     {
-        Transform parent = _camFrame != null ? _camFrame : _model.Root;
+        // World-stable image: the card hangs in the model's space and is moved per frame (FirstPersonView.Stamped).
+        Transform parent = Stamped ? _model.Root : _camFrame != null ? _camFrame : _model.Root;
 
         var style = CameraCard.Style.Block(CardScale);
         style.SortingOrder = HudTheme.SortingOrder - 10;   // behind the HUD
@@ -57,6 +59,12 @@ public partial class FirstPersonView
         _canvasRt = _card.Rect;
         _canvasRt.localPosition = new Vector3(0f, 0f, QuadDistance);
         _canvasRt.localRotation = Quaternion.identity;
+        if (Stamped)
+        {
+            var q = Quaternion.Inverse(_model.Root.rotation) * _camFrame.rotation;
+            _canvasRt.localPosition = _model.Root.InverseTransformPoint(_camFrame.position) + q * new Vector3(0f, 0f, QuadDistance);
+            _canvasRt.localRotation = q;
+        }
         _card.Renamed += () =>
         {
             if (_cameraIndex >= 0) _images.BeginRename(_images.Panels[_cameraIndex]);
@@ -69,6 +77,7 @@ public partial class FirstPersonView
         _rename = _card.RenameButton;
 
         _lag = HeadLagOutline.Create(Head, _card, QuadDistance, style.RadiusMm);
+        BuildRightEye();
         _surround = Surround.Create(transform);
         ApplyUndistort();
         ApplyQuadSize();
@@ -100,6 +109,7 @@ public partial class FirstPersonView
     {
         if (_view == null || _undistort == null) return;
         _view.material = _undistort;
+        RefreshEyeMaterials();
         DevLog.Log("FPV", "lens distortion corrected (plumb_bob)");
     }
 
@@ -167,6 +177,7 @@ public partial class FirstPersonView
         }
         _card.Config = _images.Panels[_cameraIndex].Config;
         _card.SetTexture(tex);   // raw decoding can replace the instance
+        StampedFrame(index);
     }
 
     void SubscribeCameraInfo()

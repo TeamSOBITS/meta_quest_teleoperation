@@ -164,6 +164,7 @@ public class ImageSubscriber : MonoBehaviour
     public int DroppedFrames(int index) => _streams.DroppedFrames(index);
     public float DecodeMs(int index) => _streams.DecodeMs(index);
     public double LastFrameTime(int index) => _streams.LastFrameTime(index);
+    public double FrameStamp(int index) => _streams.FrameStamp(index);
     public float Fps(int index) => _streams.Fps(index);
 
     // The view takes each camera's real frame size from its first frame (sim and real cameras can

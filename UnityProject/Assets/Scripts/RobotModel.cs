@@ -40,6 +40,7 @@ public class RobotModel : MonoBehaviour
         public bool hasPose;
         public Vector3 position;
         public Quaternion rotation;
+        public double stamp = -1.0;   // header stamp (s) of the newest transform
     }
 
     class Pin
@@ -74,6 +75,17 @@ public class RobotModel : MonoBehaviour
     public int LinkCount => _links.Count;
     // Raised once, with the first accepted transform.
     public event Action Updated;
+
+    // Newest /tf stamp (s) among the links that move `frame` (itself and its ancestors), -1 if none came yet:
+    // the time the frame's current pose belongs to.
+    public double PoseStamp(Transform frame)
+    {
+        double newest = -1.0;
+        if (frame == null) return newest;
+        foreach (var l in _links.Values)
+            if (l.hasPose && l.stamp > newest && frame.IsChildOf(l.transform)) newest = l.stamp;
+        return newest;
+    }
 
     public Transform Frame(string name)
         => !string.IsNullOrEmpty(name) && _links.TryGetValue(name, out var l) ? l.transform : null;
@@ -129,6 +141,7 @@ public class RobotModel : MonoBehaviour
             link.position = t.transform.translation.From<FLU>();
             link.rotation = t.transform.rotation.From<FLU>();
             link.hasPose = true;
+            if (t.header.stamp != null) link.stamp = t.header.stamp.sec + t.header.stamp.nanosec * 1e-9;
             if (_variantOf.TryGetValue(link, out var v) && _active[(int)v.info.side] != v) _pending[(int)v.info.side] = v;
             AcceptedTransforms++;
             any = true;

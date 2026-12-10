@@ -38,6 +38,8 @@ MonoBehaviour:
     firstPerson: 1
     cameraInfoSuffix: head_camera/color/camera_info
     mountFrame: head_camera_link
+    stereoRightSuffix: head_camera_right/color/image_raw/compressed
+    stereoBaselineM: 0.063
   - displayName: Left Hand Camera
     topicSuffix: hand_left_camera/color/image_raw/compressed
     raw: 0
@@ -80,3 +82,4 @@ MonoBehaviour:
   defaultHfov: 1.92
   collectControls: 1
   modelAtTrackingOrigin: 1
+  stampedImagePose: 1

@@ -54,6 +54,11 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
         public string cameraInfoSuffix;
         // Model frame the camera hangs on: the first-person image quad hangs on it, a hand card is placed at it.
         public string mountFrame;
+        // First-person camera only: the right eye's image topic (relative, like topicSuffix) of a stereo pair whose
+        // left eye is this camera, the eyes baseline/2 either side of mountFrame. Empty = mono. Without right frames
+        // the view stays mono (FirstPersonView.Stereo).
+        public string stereoRightSuffix;
+        public float stereoBaselineM = 0.063f;
 
         public float Aspect => resolution.x > 0 && resolution.y > 0
             ? (float)resolution.x / resolution.y
@@ -163,6 +168,9 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     // no robot): the model sits at the tracking origin, so the grippers are drawn at the controllers / hands and the
     // head camera at the headset. No recenter and no anchoring (FirstPersonView); first person is the default view.
     public bool modelAtTrackingOrigin;
+    // First person: each head camera frame is placed at the camera pose it was taken from (header stamp vs /tf
+    // history), so the image stays still in the world while the head turns (FirstPersonView.Stamped).
+    public bool stampedImagePose;
 
     public bool HasModel => modelPrefab != null;
 

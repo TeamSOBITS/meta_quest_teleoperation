@@ -27,6 +27,8 @@ public class CameraStreams
     readonly List<int> _dropped = new List<int>();
     readonly List<float> _decodeMs = new List<float>();
     readonly List<double> _lastFrameTime = new List<double>();   // Time.unscaledTime of the last shown frame
+    readonly List<double> _lastStamp = new List<double>();       // header stamp (s) of the last shown frame
+    double _decodingStamp;
     readonly List<float> _fps = new List<float>();
     readonly List<int> _framesInWindow = new List<int>();
     readonly List<float> _fpsWindowStart = new List<float>();
@@ -77,6 +79,7 @@ public class CameraStreams
         _dropped.Add(0);
         _decodeMs.Add(0f);
         _lastFrameTime.Add(-1.0);
+        _lastStamp.Add(-1.0);
         _fps.Add(0f);
         _framesInWindow.Add(0);
         _fpsWindowStart.Add(Time.unscaledTime);
@@ -148,6 +151,7 @@ public class CameraStreams
             _pendingCompressed[i] = null;
             _pendingRaw[i] = null;
 
+            _decodingStamp = Seconds(compressed != null ? compressed.header : raw.header);
             _decodeWatch.Restart();
             if (compressed != null) RenderCompressedTexture(compressed, i);
             else RenderRawTexture(raw, i);
@@ -193,6 +197,9 @@ public class CameraStreams
     public float DecodeMs(int index) => index >= 0 && index < _decodeMs.Count ? _decodeMs[index] : 0f;
     // Time.unscaledTime of the last shown frame, -1 before the first.
     public double LastFrameTime(int index) => index >= 0 && index < _lastFrameTime.Count ? _lastFrameTime[index] : -1.0;
+    // Header stamp (ROS time, s) of the last shown frame, -1 before the first.
+    public double FrameStamp(int index) => index >= 0 && index < _lastStamp.Count ? _lastStamp[index] : -1.0;
+    static double Seconds(RosMessageTypes.Std.HeaderMsg h) => h?.stamp == null ? -1.0 : h.stamp.sec + h.stamp.nanosec * 1e-9;
     // Shown frames per second over the last second.
     public float Fps(int index) => index >= 0 && index < _fps.Count ? _fps[index] : 0f;
 
@@ -229,6 +236,7 @@ public class CameraStreams
         FrameDecoded?.Invoke(index, tex);
         _panels[index].SetTexture(tex);
         _lastFrameTime[index] = Time.unscaledTime;
+        _lastStamp[index] = _decodingStamp;
         _framesInWindow[index]++;
         FrameReady?.Invoke(index, tex);
     }

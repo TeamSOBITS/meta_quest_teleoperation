@@ -6,8 +6,11 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Unity.Robotics.ROSTCPConnector;
+using Unity.Robotics.ROSTCPConnector.ROSGeometry;
 using RosMessageTypes.BuiltinInterfaces;
 using RosMessageTypes.Geometry;
 using RosMessageTypes.Std;
@@ -151,10 +154,146 @@ public static class CollectVerify
             var cam = model != null ? model.Frame("head_camera_link") : null;
             Check(cam != null && cam.position.y > 1.0f, $"live: sim head camera above the table ({(cam != null ? cam.position.y : 0f):F2} m)");
             if (cam != null) ShotFrom("collect_ee_firstperson_live", cam.position, cam.rotation, 90f);
+                var stamped = StampChecks();
+            while (stamped.MoveNext()) yield return stamped.Current;
+            var stereo = StereoChecks();
+            while (stereo.MoveNext()) yield return stereo.Current;
         }
 
         EditorApplication.ExitPlaymode();
         while (Application.isPlaying) yield return Wait(0.1);
+    }
+
+    // Stereo (floating_collect stereo:=true): both eyes stream, the right image one baseline right of the left, each
+    // eye sees its own (the shader's _HudEyeOverride stands in for the eye: the editor renders mono).
+    static IEnumerator StereoChecks()
+    {
+        var fpv = Object.FindFirstObjectByType<FirstPersonView>();
+        int r0 = fpv.RightFrames;
+        yield return Wait(2.0);
+        Check(fpv.StereoActive && fpv.RightFrames - r0 > 30, $"live: stereo on, right eye {fpv.RightFrames - r0} frames in 2 s");
+        if (!fpv.StereoActive) yield break;
+        var left = fpv.Card.View.rectTransform; var right = fpv.RightView.rectTransform;
+        Vector3 d = right.TransformPoint(right.rect.center) - left.TransformPoint(left.rect.center);
+        float along = Vector3.Dot(d, fpv.Card.Rect.right), across = (d - along * fpv.Card.Rect.right).magnitude;
+        Check(Mathf.Abs(along - 0.063f) < 0.002f && across < 0.002f, $"live: right image {along * 1000f:F1} mm right of the left ({across * 1000f:F1} mm off)");
+        Check(fpv.Card.View.material.GetFloat("_Eye") == 1f && fpv.RightView.material.GetFloat("_Eye") == 2f, "live: left image to the left eye, right to the right");
+        var cam = Object.FindFirstObjectByType<RobotModel>().Frame("head_camera_link");
+        for (int eye = 1; eye <= 2; eye++)
+        {
+            Shader.SetGlobalFloat(FirstPersonView.EyeOverrideId, eye);
+            // render from that eye: baseline/2 to its side of the camera frame
+            var pos = cam.position + cam.right * (eye == 1 ? -0.0315f : 0.0315f);
+            ShotFrom(eye == 1 ? "collect_stereo_left" : "collect_stereo_right", pos, cam.rotation, 90f);
+        }
+        Shader.SetGlobalFloat(FirstPersonView.EyeOverrideId, 0f);
+    }
+
+    // World-stable image and view delay. The editor has no headset: the head follows the fake app's published
+    // headset pose (hmd_odom) on arrival, as the real headset's would, and the sim head follows it.
+    static IEnumerator StampChecks()
+    {
+        var fpv = Object.FindFirstObjectByType<FirstPersonView>();
+        var head = new GameObject("Verify Head").transform;
+        head.SetParent(fpv.transform.parent, false);
+        FirstPersonView.HeadOverride = head;
+        var headYaw = new List<(double t, float yaw)>();
+        var probe = new GameObject("Verify Card Probe").AddComponent<CardProbe>();
+        probe.fpv = fpv;
+        ROSConnection.GetOrCreateInstance().Subscribe<TFMessageMsg>(RosNames.Tf, msg =>
+        {
+            if (head == null || msg?.transforms == null) return;
+            foreach (var t in msg.transforms)
+                if (t.child_frame_id == TeleopConventions.Hmd)
+                {
+                    head.localPosition = t.transform.translation.From<FLU>();   // the app sends FLU (To<FLU>)
+                    head.localRotation = t.transform.rotation.From<FLU>();
+                    headYaw.Add((Time.unscaledTimeAsDouble, Yaw(head.forward)));
+                }
+        });
+        int m0 = fpv.StampMatched, f0 = fpv.StampFallbacks;
+        var lags = new List<double>();
+        var steps = new List<float>();
+        Quaternion prevCard = fpv.Card.Rect.rotation;
+        for (int i = 0; i < 120; i++)   // 12 s: one and a half look cycles of the fake app
+        {
+            yield return Wait(0.1);
+            lags.Add(fpv.LastStampLagS);
+            steps.Add(Quaternion.Angle(prevCard, fpv.Card.Rect.rotation));
+            prevCard = fpv.Card.Rect.rotation;
+            if (i == 30 || i == 50) ShotFrom($"collect_stamped_live_{i}", head.position, head.rotation, 90f);
+        }
+        int matched = fpv.StampMatched - m0, fallbacks = fpv.StampFallbacks - f0;
+        Check(matched > 50 && fallbacks <= matched / 10,
+              $"live: frames placed at their stamp's camera pose ({matched} matched, {fallbacks} fallbacks)");
+        lags.Sort();
+        double medianLag = lags[lags.Count / 2];
+        Check(Math.Abs(medianLag) < 0.5, $"live: frame stamps within the /tf history (median frame - newest pose {medianLag * 1000:F0} ms)");
+        Check(steps.Max() > 0.2f, $"live: the image card turns with the frames (largest 0.1 s step {steps.Max():F1} deg)");
+        float xcorr = LagMs(headYaw, probe.yaw);
+        Debug.Log($"[Verify]     cross-correlation head yaw -> image card yaw: {xcorr:F0} ms ({headYaw.Count} head, {probe.yaw.Count} card samples)");
+        Object.Destroy(probe.gameObject);
+        float delay = FirstPersonView.ViewDelayMs;
+        Check(FirstPersonView.DelaySamples >= 5 && delay > 0f && Mathf.Abs(delay - xcorr) < 50f,
+              $"live: view delay {delay:F0} ms ({FirstPersonView.DelaySamples} fits, rms {FirstPersonView.LastFitDeg:F1} deg), cross-correlation {xcorr:F0} ms");
+        Debug.Log($"[Verify]     view delay {delay:F0} ms, stamp lag median {medianLag * 1000:F0} ms, compressed {ImageSubscriber.Compressed}");
+        if (System.Environment.GetEnvironmentVariable("VERIFY_CLIP") == "1")
+        {
+            // demo frames: both eyes from the moving headset (ffmpeg -> side-by-side mp4); slows the editor
+            Directory.CreateDirectory(Path.Combine(ShotDir, "camera_frames"));
+            for (int i = 0; i < 120; i++)
+            {
+                for (int eye = 1; eye <= 2; eye++)
+                {
+                    Shader.SetGlobalFloat(FirstPersonView.EyeOverrideId, eye);
+                    ShotFrom($"camera_frames/{(eye == 1 ? "l" : "r")}{i:000}", head.position + head.right * (eye == 1 ? -0.0315f : 0.0315f), head.rotation, 90f);
+                }
+                yield return Wait(0.1);
+            }
+            Shader.SetGlobalFloat(FirstPersonView.EyeOverrideId, 0f);
+        }
+        FirstPersonView.HeadOverride = null;
+        Object.Destroy(head.gameObject);
+    }
+
+    static float Yaw(Vector3 f) => Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+
+    // Records the card's yaw each frame it moves (after FirstPersonView placed it).
+    [DefaultExecutionOrder(300)]
+    class CardProbe : MonoBehaviour
+    {
+        public FirstPersonView fpv;
+        public readonly List<(double t, float yaw)> yaw = new List<(double, float)>();
+        int _last = -1;
+        void LateUpdate()
+        {
+            if (fpv == null || fpv.Card == null || fpv.StampMatched == _last) return;
+            _last = fpv.StampMatched;
+            yaw.Add((Time.unscaledTimeAsDouble, Yaw(fpv.Card.Rect.forward)));
+        }
+    }
+
+    // Lag (ms) that best aligns b to a (b(t) ~ a(t - lag)), by least squares over 0..1000 ms in 5 ms steps.
+    static float LagMs(List<(double t, float yaw)> a, List<(double t, float yaw)> b)
+    {
+        if (a.Count < 10 || b.Count < 10) return -1f;
+        float best = -1f; double bestErr = double.MaxValue;
+        for (int ms = 0; ms <= 1000; ms += 5)
+        {
+            double err = 0; int n = 0; int j = 0;
+            foreach (var s in b)
+            {
+                double t = s.t - ms / 1000.0;
+                while (j < a.Count - 2 && a[j + 1].t < t) j++;
+                if (t < a[0].t || t > a[a.Count - 1].t) continue;
+                var p = a[j]; var q = a[j + 1];
+                double u = q.t > p.t ? (t - p.t) / (q.t - p.t) : 0;
+                double v = p.yaw + (q.yaw - p.yaw) * u;
+                err += (s.yaw - v) * (s.yaw - v); n++;
+            }
+            if (n > 20 && err / n < bestErr) { bestErr = err / n; best = ms; }
+        }
+        return best;
     }
 
     // Default view and the model placement: base_footprint is the tracking origin, so a gripper driven to

@@ -340,7 +340,10 @@ public partial class StatusStrip : MonoBehaviour
         else
         {
             float shown = (float)(Time.unscaledTime - last);   // also while the camera is off
-            _image.text = $"{_images.Fps(_cameraIndex):F0} fps \u00B7 {shown:F2} s";
+            // first person with a measured view delay (FirstPersonView.Stamped): that instead of the frame age
+            float delay = _model != null ? FirstPersonView.ViewDelayMs : -1f;
+            _image.text = delay >= 0f ? $"{_images.Fps(_cameraIndex):F0} fps \u00B7 view {delay:F0} ms"
+                                      : $"{_images.Fps(_cameraIndex):F0} fps \u00B7 {shown:F2} s";
             _image.color = age >= LinkHealth.LostAgeS ? HudTheme.Bad : age > 1f ? HudTheme.Warn : HudTheme.Muted;
         }
 
