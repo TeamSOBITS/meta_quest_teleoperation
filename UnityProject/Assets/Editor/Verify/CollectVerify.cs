@@ -7,6 +7,11 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using RosMessageTypes.BuiltinInterfaces;
+using RosMessageTypes.Geometry;
+using RosMessageTypes.Std;
+using RosMessageTypes.Tf2;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -68,7 +73,7 @@ public static class CollectVerify
               $"HAND strip detail shows the input: '{HandStatusRule.Detail(y)}', '{HandStatusRule.Detail(h)}'");
 
         var p = AssetDatabase.LoadAssetAtPath<RobotProfile>(Asset);
-        Check(p != null && p.collectControls && p.robotNamespace == "yubi_floating" && !p.HasModel && p.cameras.Length == 3
+        Check(p != null && p.collectControls && p.robotNamespace == "yubi_floating" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
               && p.FirstPersonCamera != null && p.FirstPersonCamera.topicSuffix.StartsWith("head_camera/")
               && p.vlaStatusSuffixes.SequenceEqual(new[] { RosNames.CollectionStatus }),
               $"YUBI (sim) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras, collect {p?.collectControls}");
@@ -104,6 +109,14 @@ public static class CollectVerify
         publisher.controlRobot = Live;
         yield return Wait(3.0);
 
+        var model = ModelChecks();
+        yield return Wait(0.3);
+        if (!Live) PoseChecks(model);   // live, the sim's /tf moves the grippers
+        // the bar checks below run in the blocks layout (first person hides the bar)
+        var hud = Object.FindFirstObjectByType<TeleopHud>();
+        hud.SetCameraLayout(FirstPersonView.LayoutBlocks, save: false);
+        yield return Wait(1.0);
+
         var input = ButtonStarting("Input:");
         var record = ButtonStarting("● Record");
         var save = ButtonStarting("Save");
@@ -132,11 +145,58 @@ public static class CollectVerify
         {
             var live = LiveChecks(collect, input, record, save);   // Tick drives one level: step it here
             while (live.MoveNext()) yield return live.Current;
+            hud.SetCameraLayout(FirstPersonView.LayoutFirstPerson, save: false);
+            yield return Wait(3.0);
+            model = Object.FindFirstObjectByType<RobotModel>();
+            var cam = model != null ? model.Frame("head_camera_link") : null;
+            Check(cam != null && cam.position.y > 1.0f, $"live: sim head camera above the table ({(cam != null ? cam.position.y : 0f):F2} m)");
+            if (cam != null) ShotFrom("collect_ee_firstperson_live", cam.position, cam.rotation, 90f);
         }
 
         EditorApplication.ExitPlaymode();
         while (Application.isPlaying) yield return Wait(0.1);
     }
+
+    // Default view and the model placement: base_footprint is the tracking origin, so a gripper driven to
+    // (0.4, -0.2, 0.9) m (ROS) is drawn at that point of the tracking space.
+    static RobotModel ModelChecks()
+    {
+        var model = Object.FindFirstObjectByType<RobotModel>();
+        var fpv = Object.FindFirstObjectByType<FirstPersonView>();
+        Check(model != null && fpv != null && GameObject.Find("HUD Bar") == null, "default view: model on, first person (bar hidden)");
+        if (model == null) return null;
+        Check(model.Root.localPosition == Vector3.zero && model.Root.localRotation == Quaternion.identity,
+              "model root at the tracking origin (no recenter)");
+        FeedTf(model, new TFMessageMsg(new[]
+        {
+            Tf("base_footprint", "right_float_x_link", 0.4, 0, 0), Tf("right_float_x_link", "right_float_y_link", 0, -0.2, 0),
+            Tf("right_float_y_link", "right_float_z_link", 0, 0, 0.9),
+            Tf("base_footprint", "left_float_x_link", 0.4, 0, 0), Tf("left_float_x_link", "left_float_y_link", 0, 0.2, 0),
+            Tf("left_float_y_link", "left_float_z_link", 0, 0, 0.9),
+        }));
+        return model;
+    }
+
+    // After FeedPoses and a frame (RobotModel applies /tf in LateUpdate).
+    static void PoseChecks(RobotModel model)
+    {
+        if (model == null) return;
+        var z = model.Frame("right_float_z_link");
+        var want = model.Root.TransformPoint(new Vector3(0.2f, 0.9f, 0.4f));
+        Check(z != null && Vector3.Distance(z.position, want) < 1e-3f, $"right gripper drawn at the commanded pose ({z?.position}, want {want})");
+        var pips = Object.FindFirstObjectByType<HandCamPip>();
+        Check(pips != null, "wrist cameras as small cards next to the grippers");
+        // as the operator sees it: eyes 1.35 m up, 0.25 m behind the origin, looking at the grippers
+        var eye = model.Root.TransformPoint(new Vector3(0f, 1.35f, -0.25f));
+        var at = model.Root.TransformPoint(new Vector3(0f, 0.9f, 0.4f));
+        ShotFrom("collect_ee_offline", eye, Quaternion.LookRotation(at - eye, Vector3.up), 80f);
+    }
+
+    static TransformStampedMsg Tf(string parent, string child, double x, double y, double z)
+        => new TransformStampedMsg(new HeaderMsg(new TimeMsg(), parent), child,
+                                   new TransformMsg(new Vector3Msg(x, y, z), new QuaternionMsg(0, 0, 0, 1)));
+    static void FeedTf(RobotModel model, TFMessageMsg msg)
+        => typeof(RobotModel).GetMethod("OnTf", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(model, new object[] { msg });
 
     // Needs floating_collect.launch.py (endpoint on 127.0.0.1, recorder, quest_record_bridge).
     static IEnumerator LiveChecks(CollectControls collect, Button input, Button record, Button save)
@@ -181,12 +241,13 @@ public static class CollectVerify
     }
 
     // Render from the head (the headset camera) with the main camera's background.
-    static void Shot(string name, float fov)
+    static void Shot(string name, float fov) => ShotFrom(name, Camera.main.transform.position, Camera.main.transform.rotation, fov);
+
+    static void ShotFrom(string name, Vector3 pos, Quaternion rot, float fov)
     {
-        var head = Camera.main.transform;
         var go = new GameObject("VerifyCam");
         var cam = go.AddComponent<Camera>();
-        go.transform.SetPositionAndRotation(head.position, head.rotation);
+        go.transform.SetPositionAndRotation(pos, rot);
         cam.fieldOfView = fov; cam.aspect = 1.6f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 200f;
         cam.stereoTargetEye = StereoTargetEyeMask.None;
         cam.clearFlags = Camera.main.clearFlags; cam.backgroundColor = Camera.main.backgroundColor;

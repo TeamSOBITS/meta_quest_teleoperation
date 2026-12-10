@@ -188,6 +188,14 @@ public partial class FirstPersonView : MonoBehaviour
         var head = Head;
         if (_model == null || head == null) return;
         var root = _model.Root;
+        if (_profile.modelAtTrackingOrigin)
+        {
+            // base_footprint = the tracking space this view hangs in (see RobotProfile.modelAtTrackingOrigin)
+            root.localPosition = Vector3.zero;
+            root.localRotation = Quaternion.identity;
+            _anchored = false;
+            return;
+        }
         Transform cam = _camFrame != null ? _camFrame : root;
 
         // Turn the model about the vertical axis so the camera frame's yaw equals the head's yaw.

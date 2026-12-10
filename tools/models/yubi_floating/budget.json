@@ -1,0 +1,5 @@
+{
+  "_comment": "Triangle budget PER MESH FILE; meshes_lod/ext/yubi_description is copied from tools/models/sobit_home (already decimated).",
+  "_default": 5000,
+  "_total_instanced_max": 120000
+}

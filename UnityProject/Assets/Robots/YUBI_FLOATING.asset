@@ -29,7 +29,7 @@ MonoBehaviour:
     topicSuffix: head_camera/color/image_raw/compressed
     raw: 0
     resolution: {x: 1280, y: 720}
-    maxFps: 15
+    maxFps: 30
     scale: 1
     flipVertical: 0
     flipHorizontal: 0
@@ -37,7 +37,7 @@ MonoBehaviour:
     side: 0
     firstPerson: 1
     cameraInfoSuffix: head_camera/color/camera_info
-    mountFrame: head_camera_color_optical_frame
+    mountFrame: head_camera_link
   - displayName: Left Hand Camera
     topicSuffix: hand_left_camera/color/image_raw/compressed
     raw: 0
@@ -64,7 +64,7 @@ MonoBehaviour:
     firstPerson: 0
     cameraInfoSuffix: hand_right_camera/color/camera_info
     mountFrame: hand_right_end_effector_link
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 7112201763379624202, guid: 3403067dc6454a9ed93624eece106321, type: 3}
   head:
     panFrame: 
     tiltFrame: 
@@ -77,5 +77,6 @@ MonoBehaviour:
   arms: []
   firstPersonHiddenLinkPrefixes: []
   handVariants: []
-  defaultHfov: 1.5708
+  defaultHfov: 1.92
   collectControls: 1
+  modelAtTrackingOrigin: 1

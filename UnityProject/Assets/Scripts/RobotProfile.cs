@@ -159,6 +159,10 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     // Data collection without a robot (sobits_teleop floating_collect): the bar gets the Input (controller / hand)
     // switch and Record / Save / Discard buttons (CollectControls), for hand tracking where no buttons are held.
     public bool collectControls;
+    // The model's base frame is the Quest data frame itself (floating end effectors driven by the headset's own poses,
+    // no robot): the model sits at the tracking origin, so the grippers are drawn at the controllers / hands and the
+    // head camera at the headset. No recenter and no anchoring (FirstPersonView); first person is the default view.
+    public bool modelAtTrackingOrigin;
 
     public bool HasModel => modelPrefab != null;
 

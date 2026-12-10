@@ -62,11 +62,12 @@ run_unity() {  # run_unity LOGNAME args...
 
 if [ $model = 1 ]; then
   robot=${VERIFY_ROBOT:-SOBIT_HOME}; method=BuildSobitHome; [ "$robot" = SOBIT_LIGHT ] && method=BuildSobitLight
+  [ "$robot" = YUBI_FLOATING ] && method=BuildYubiFloating
   lower=$(echo "$robot" | tr 'A-Z' 'a-z')
   echo "== UrdfModelBuilder.$method"
   run_unity "Model_$robot" -nographics -executeMethod UrdfModelBuilder.$method; rc=$?
   if [ $rc = 0 ]; then
-    src="$VERIFY_DIR/Assets/Robots/Models"; dst="$R/UnityProject/Assets/Robots/Models"
+    src="$VERIFY_DIR/Assets/Robots/Models"; dst="$R/UnityProject/Assets/Robots/Models"; mkdir -p "$dst/$lower/generated"
     cp "$src/$robot.prefab" "$dst/" && rsync -a --delete "$src/$lower/generated/" "$dst/$lower/generated/" && cp "$src/$lower/generated.meta" "$dst/$lower/" 2>/dev/null
     rows+=("$(printf '%-20s ok  -> %s' "Model $robot" "$dst/$robot.prefab")")
   else rc_all=1; rows+=("$(printf '%-20s FAILED rc=%s (see %s)' "Model $robot" "$rc" "$PARENT/logs/Model_$robot.log")"); fi

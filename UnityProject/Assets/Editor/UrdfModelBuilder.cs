@@ -47,6 +47,10 @@ public static class UrdfModelBuilder
     [MenuItem("Robots/Build SOBIT LIGHT model")]
     public static void BuildSobitLight() { Run("sobit_light"); }
 
+    // Floating YUBI grippers + head camera (yubi_floating_description, no robot): the YUBI (sim) collection profile.
+    [MenuItem("Robots/Build YUBI floating model")]
+    public static void BuildYubiFloating() { Run("yubi_floating"); }
+
     static void Run(string name)
     {
         bool ok = false;

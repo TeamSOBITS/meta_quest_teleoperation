@@ -58,6 +58,9 @@ public class ViewController : MonoBehaviour
             var saved = Settings.For(profile);
             bool model = saved.ModelOn;
             string layout = saved.Layout;
+            // Floating end effectors: nothing to see without the model, so first person until the user changes it.
+            if (profile.modelAtTrackingOrigin && !saved.HasModelOn) model = true;
+            if (profile.modelAtTrackingOrigin && !saved.HasLayout) layout = FirstPersonView.LayoutFirstPerson;
             bool save = modeOverride == null;
             if (modeOverride == FirstPersonView.LayoutFirstPerson) { model = true; layout = FirstPersonView.LayoutFirstPerson; }
             else if (modeOverride == "model") { model = true; layout = FirstPersonView.LayoutBlocks; }
