@@ -10,7 +10,7 @@ using UnityEngine;
 ///
 /// A robot is online when its namespace has topics other than the ones this app's own
 /// endpoint creates: the endpoint keeps a subscriber on every camera topic ever viewed and a
-/// publisher on the Joy topic, so those topics exist even when the robot is off. Anything
+/// publisher on the Joy topic and the hand joint topics, so those exist even when the robot is off. Anything
 /// else under the namespace (joint states, odometry, camera info, ...) comes from the robot.
 /// Robots without a namespace cannot be told apart and stay unknown.
 ///
@@ -95,7 +95,7 @@ public class RobotPresence : MonoBehaviour
     {
         string prefix = "/" + robot.robotNamespace.Trim('/') + "/";
         return topics.Any(t => t.Key.StartsWith(prefix)
-                               && !CameraDiscovery.IsImage(t.Value)
+                               && !CameraDiscovery.IsImage(t.Value) && !TeleopConventions.IsOwnHandTopic(t.Key)
                                && !t.Value.Replace("/msg/", "/").Equals("sensor_msgs/Joy"));
     }
 

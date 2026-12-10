@@ -171,6 +171,8 @@ public static class AddRobotTest
         Check(CameraDiscovery.RobotNamespace(new[] { "/tf", "/rosout", "/my_bot/joint_states", "/my_bot/odom", "/joy" }) == "my_bot",
               "Joy-only robot: namespace from its other topics (my_bot)");
         Check(CameraDiscovery.RobotNamespace(new[] { "/tf", "/a/odom", "/b/odom" }) == "", "topics of two robots -> no namespace");
+        Check(CameraDiscovery.RobotNamespace(new[] { "/quest/hand/left/joints", "/quest/hand/right/joints", "/my_bot/odom" }) == "my_bot",
+              "the app's own hand joint topics do not count as a robot namespace");
 
         // --- Robot without cameras, then Find cameras ---
         screen = GameObject.Find("Robot Selection Screen");
