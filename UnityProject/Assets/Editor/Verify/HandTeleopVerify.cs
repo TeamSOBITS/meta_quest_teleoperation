@@ -129,7 +129,7 @@ public static class HandTeleopVerify
         var main = Camera.main;
         cam.fieldOfView = fov; cam.aspect = 16f / 9f; cam.nearClipPlane = 0.02f; cam.farClipPlane = 200f;
         cam.stereoTargetEye = StereoTargetEyeMask.None;
-        if (main != null) { cam.clearFlags = main.clearFlags; cam.backgroundColor = main.backgroundColor; }
+        if (main != null) { cam.clearFlags = main.clearFlags; cam.backgroundColor = main.backgroundColor; cam.cullingMask = main.cullingMask; }
         var rt = new RenderTexture(1600, 900, 24);
         cam.targetTexture = rt;
         cam.Render();
@@ -142,6 +142,20 @@ public static class HandTeleopVerify
         File.WriteAllBytes(path, tex.EncodeToPNG());
         cam.targetTexture = null; Object.DestroyImmediate(rt); Object.DestroyImmediate(go); Object.DestroyImmediate(tex);
         Debug.Log($"[Verify]     screenshot {path} (fov {fov:F0})");
+    }
+
+    // Side view of one hand (forearm across the picture), HUD canvases hidden for the shot.
+    static void HandShot(string name, RobotModel model, string side, float dist = 0.38f)
+    {
+        var elbow = model.Frame($"arm_{side}_elbow_link"); var eff = model.Frame($"hand_{side}_end_effector_link");
+        Vector3 fwd = (eff.position - elbow.position).normalized, perp = Vector3.Cross(fwd, Vector3.up);
+        if (perp.sqrMagnitude < 1e-4f) perp = Vector3.right;
+        perp.Normalize();
+        if (Vector3.Dot(perp, eff.position - model.transform.position) < 0f) perp = -perp;
+        var hidden = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.enabled).ToArray();
+        foreach (var c in hidden) c.enabled = false;
+        Shot(name, eff.position + perp * dist + Vector3.up * 0.12f - fwd * 0.08f, eff.position + fwd * 0.03f, 35f);
+        foreach (var c in hidden) c.enabled = true;
     }
 
     static IEnumerator Main()
@@ -180,9 +194,7 @@ public static class HandTeleopVerify
               && model.Frame("hand_right_connector_link") != null && !model.Frame("hand_right_connector_link").gameObject.activeInHierarchy
               && model.Frame("hand_right_cmc_link").gameObject.activeInHierarchy,
               "default: EN02-OP shown on both sides, YUBI subtrees hidden");
-        var right = model.Frame("arm_right_wrist_roll_link");
-        Vector3 view = right != null ? right.position : model.transform.position;
-        Shot("hand_model_en02_right", view + new Vector3(0.35f, 0.15f, 0.25f), view, 40f);
+        HandShot("hand_model_en02_right", model, "right");
 
         FeedTf(model, Tf("right_hand_root", "right_right_finger_link"));
         yield return Wait(0.3);
@@ -192,7 +204,7 @@ public static class HandTeleopVerify
               "right: YUBI shown, EN02-OP hidden");
         Check(effR != null && copyR != null && effR.parent == copyR && Vector3.Distance(effR.position, copyR.position) < 1e-5f,
               "hand_right_end_effector_link pinned to its __yubi copy (ArmTargets / HandCamPip follow the gripper)");
-        Shot("hand_model_yubi_right", view + new Vector3(0.35f, 0.15f, 0.25f), view, 40f);
+        HandShot("hand_model_yubi_right", model, "right");
 
         FeedTf(model, Tf("hand_right_finger_l_mcp_link", "hand_right_finger_l_pip_link"));
         yield return Wait(0.3);
@@ -202,9 +214,6 @@ public static class HandTeleopVerify
         yield return Wait(0.3);
 
         // (b) strip HAND group: left EN02-OP holding (dex), right YUBI tracking
-        // The strip shows while the bar is hidden (menu toggle).
-        typeof(TeleopHud).GetMethod("ToggleBar", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(hud, null);
-        yield return Wait(0.5);
         var strip = hud.Strip;
         FeedStatus("{\"side\":\"left\",\"hand\":\"en02_op\",\"backend\":\"dex\",\"mode\":\"3finger\",\"state\":\"lost\"}");
         FeedStatus("{\"side\":\"right\",\"hand\":\"yubi\",\"backend\":\"rules\",\"mode\":\"\",\"state\":\"tracked\"}");
@@ -231,11 +240,10 @@ public static class HandTeleopVerify
         var effector = model.Frame("hand_right_end_effector_link");
         Check(tip != null && effector != null && Vector3.Distance(tip.position, effector.position) < 0.2f,
               $"right ghost next to the YUBI end effector ({(tip != null && effector != null ? Vector3.Distance(tip.position, effector.position) : -1f):F3} m)");
-        Shot("hand_ghost_right_yubi", view + new Vector3(0.3f, 0.2f, 0.3f), effector.position, 40f);
-        var left = model.Frame("hand_left_end_effector_link");
+        HandShot("hand_ghost_right_yubi", model, "right");
         _grip = 0.8f;
         yield return Wait(0.3);
-        Shot("hand_ghost_left_en02", left.position + new Vector3(-0.3f, 0.2f, 0.3f), left.position, 40f);
+        HandShot("hand_ghost_left_en02", model, "left");
         Shot("hand_fp_view", FirstPersonView.Head.position, FirstPersonView.Head.position + FirstPersonView.Head.forward, 90f);
 
         // (d) status stops: ghost and group go

@@ -275,8 +275,9 @@ MonoBehaviour:
         bool first = true; Bounds body = default;
         foreach (var r in rends)
         {
-            var owner = r.GetComponentInParent<RobotLink>();
-            if (owner == null || owner.frame.StartsWith("arm_") || owner.frame.StartsWith("hand_")) continue;
+            // Anything under an arm_/hand_ link (YUBI link names have neither prefix) is not body.
+            var chain = r.GetComponentsInParent<RobotLink>(true);
+            if (chain.Length == 0 || chain.Any(l => l.frame.StartsWith("arm_") || l.frame.StartsWith("hand_"))) continue;
             if (first) { body = r.bounds; first = false; } else body.Encapsulate(r.bounds);
         }
         Check(body.size.x < 0.8f && body.size.z < 0.8f, $"base/torso (no arm_/hand_) extent x={body.size.x:F3} z={body.size.z:F3} < 0.8");

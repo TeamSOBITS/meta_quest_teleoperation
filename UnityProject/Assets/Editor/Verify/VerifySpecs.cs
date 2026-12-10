@@ -43,7 +43,7 @@ public class RobotSpec
 
     static RobotSpec Home() => new RobotSpec
     {
-        Asset = "SOBIT_HOME", Lower = "sobit_home", Links = 85, MaxTris = 250000, MinHeight = 1.2f, MaxHeight = 1.9f, MinCameraY = 0.9f,
+        Asset = "SOBIT_HOME", Lower = "sobit_home", Links = 111, MaxTris = 275000, MinHeight = 1.2f, MaxHeight = 1.9f, MinCameraY = 0.9f,
         WheelLinkContains = "wheel_drive_", PanJoint = "head_pan_joint", TiltJoint = "head_tilt_joint", PanLink = "head_pan_link", TiltLink = "head_tilt_link",
         LiftJoint = "body_lift_joint", LiftLink = "body_lift_link",
         ArmJointPrefix = "arm_left_", HandFrame = "hand_left_camera_base_link",
