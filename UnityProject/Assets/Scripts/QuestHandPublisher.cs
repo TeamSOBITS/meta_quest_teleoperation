@@ -50,8 +50,8 @@ public class QuestHandPublisher : MonoBehaviour
         _ns = _controller.robotNamespace;
         _stamp = new TimeMsg();
         _header = new HeaderMsg { frame_id = _controller.parent_frame_id, stamp = _stamp };
-        _sides[0] = NewSide("left", TeleopConventions.LeftHand);
-        _sides[1] = NewSide("right", TeleopConventions.RightHand);
+        _sides[0] = NewSide(TeleopConventions.LeftSide, TeleopConventions.LeftHand);
+        _sides[1] = NewSide(TeleopConventions.RightSide, TeleopConventions.RightHand);
         _tfBySubset = new TransformStampedMsg[4][];
         _tfMsgBySubset = new TFMessageMsg[4];
         _tfBySubset[1] = new[] { _sides[0].Tf };

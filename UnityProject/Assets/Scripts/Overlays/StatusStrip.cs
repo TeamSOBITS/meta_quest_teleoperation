@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// (active only while the bar is hidden) and rebuilt when the layout changes.
 /// In the blocks layout there is no model reading: the BODY group (HEAD, LIFT) and the TF rate are left out ("TF —") and the strip is narrower.
 /// While a VLA stage node (recorder or deploy) publishes its status, a VLA group sits after CONTROL (see StatusStrip.Vla.cs);
-/// the strip grows only then.
+/// the strip grows only then. Likewise a HAND group (hand_retarget status per side, see StatusStrip.Hand.cs) after VLA.
 ///
 /// Head and lift are read from the model's link local poses, which RobotModel sets straight from
 /// /tf (FLU -> Unity). A ROS rotation of t about z shows up as -t about Unity's up axis, and a
@@ -65,14 +65,14 @@ public partial class StatusStrip : MonoBehaviour
     // First person: under the head at the status distance and drop (model != null).
     public static StatusStrip CreateInFirstPerson(Transform head, QuestControllerPublisher publisher, ImageSubscriber images,
                                                   RobotModel model, RobotProfile profile, int cameraIndex, Func<RoundTrip> rtt,
-                                                  Func<VlaStatus> vla = null)
-        => Create(head, new Vector3(0f, DropM, Distance), 1f, publisher, images, model, profile, cameraIndex, rtt, vla);
+                                                  Func<VlaStatus> vla = null, Func<HandRetargetStatus> hands = null)
+        => Create(head, new Vector3(0f, DropM, Distance), 1f, publisher, images, model, profile, cameraIndex, rtt, vla, hands);
 
     // `model` may be null (blocks mode): no HEAD / LIFT, "TF —". `scale` multiplies the canvas size. `vla`: the VLA stage
-    // status feed (null = never a VLA group).
+    // status feed (null = never a VLA group); `hands`: the hand_retarget status feed (null = never a HAND group).
     public static StatusStrip Create(Transform parent, Vector3 localPosition, float scale, QuestControllerPublisher publisher,
                                      ImageSubscriber images, RobotModel model, RobotProfile profile, int cameraIndex, Func<RoundTrip> rtt,
-                                     Func<VlaStatus> vla = null)
+                                     Func<VlaStatus> vla = null, Func<HandRetargetStatus> hands = null)
     {
         if (parent == null) return null;
         var root = HudUi.CreateCanvas("Status Strip", parent, localPosition, new Vector2(1000f, HeightMm), interactive: false);   // width set by Build
@@ -84,6 +84,7 @@ public partial class StatusStrip : MonoBehaviour
         strip._model = model;
         strip._rtt = rtt;
         strip._vla = vla;
+        strip._hands = hands;
         strip._cameraIndex = cameraIndex;
         strip._link = new LinkHealth(images, cameraIndex, rtt);
         strip.FindFrames(profile);
@@ -169,11 +170,12 @@ public partial class StatusStrip : MonoBehaviour
         return rt;
     }
 
-    // Groups after CONTROL from left to right: VLA (while shown), BODY; the strip is as wide as they need.
+    // Groups after CONTROL from left to right: VLA, HAND (while shown), BODY; the strip is as wide as they need.
     void Layout()
     {
         float x = _controlEnd;
         if (VlaShown) { HudUi.Place(_vlaGroup, x, 0f, _vlaWidth, HeightMm); x += _vlaWidth; }
+        if (HandShown) { HudUi.Place(_handGroup, x, 0f, _handWidth, HeightMm); x += _handWidth; }
         if (_bodyGroup != null) { HudUi.Place(_bodyGroup, x, 0f, _bodyWidth, HeightMm); x += _bodyWidth; }
         _root.sizeDelta = new Vector2(x + EdgeMm, HeightMm);
     }
@@ -285,6 +287,7 @@ public partial class StatusStrip : MonoBehaviour
     void Update()
     {
         UpdateVla();
+        UpdateHand();
         if (_headDot == null) { Refresh(); return; }   // no model: no gauges
         if (_lift != null && !_liftZeroKnown)
         {
@@ -307,6 +310,7 @@ public partial class StatusStrip : MonoBehaviour
         _nextText = Time.unscaledTime + TextRefreshSeconds;
         UpdateTexts();
         UpdateVlaTexts();
+        UpdateHandTexts();
     }
 
     void UpdateTexts()

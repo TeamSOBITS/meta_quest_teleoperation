@@ -35,4 +35,7 @@ public static class TeleopConventions
     public const string LeftHand = "left_hand_odom";
     public const string RightHand = "right_hand_odom";
     public const string HandJointsTopic = "quest/hand/{0}/joints";
+    public const string LeftSide = "left", RightSide = "right";   // {0} of the hand topics
+    // sobits_teleop hand_retarget (one node per retargeted side) publishes its status JSON on ~/status.
+    public const string HandRetargetStatusTopic = "hand_retarget_{0}/status";
 }

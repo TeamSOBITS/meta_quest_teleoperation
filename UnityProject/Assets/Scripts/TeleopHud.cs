@@ -26,6 +26,8 @@ public class TeleopHud : MonoBehaviour
     Transform _bar;
     VlaStatus _vlaStatus;   // VLA stage (recorder / deploy) status feed of this robot screen (display only)
     public VlaStatus VlaStatus => _vlaStatus;
+    HandRetargetStatus _handStatus;   // hand_retarget status of this robot screen (display only)
+    public HandRetargetStatus HandStatus => _handStatus;
     VlaToast _vlaToast;       // event notices (saved, discarded, ...) above the strip / bar
     public VlaToast VlaToast => _vlaToast;
     HeadFollower _follower;
@@ -93,6 +95,7 @@ public class TeleopHud : MonoBehaviour
         _bar = HudBar.Create(hudParent, publisher, images, this).transform;
         _view.CreateRoundTrip();
         _vlaStatus = VlaStatus.Create(images.Profile);
+        _handStatus = HandRetargetStatus.Create(images.Profile);
         _vlaToast = VlaToast.Create(this);
         images.CamerasAdded += RebuildBar;
         if (_startControl) { _startControl = false; RequestControl(true); }
