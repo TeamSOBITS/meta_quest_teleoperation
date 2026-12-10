@@ -12,6 +12,7 @@ and converted with the ROS-TCP-Connector FLU formulas, as the app does. Run insi
   [--controllers] [--look] [--input 5:hand] [--press 3:4,20:4,22:5]   floating collection (floating_collect):
   controllers move like the wrists and their triggers follow the grip cycle, the head looks left/right,
   /<ns>/quest/teleop_input is switched at T, Joy button IDX is held for 0.3 s at T (recorder: 4 record, 5 save).
+  [--palms in|down]   tracked hands with the palms facing each other (default, thumbs up) or down.
   [--walk]   walking (floating_collect table_top): stand 1 m behind the table, walk 0.75 m to it, then circle it
   once (radius 1 m, 30 s) facing it, hands in front of the body; the head yaws through a full turn.
 """
@@ -68,6 +69,18 @@ def quat_from_yaw_pitch(yaw, pitch):
     """FLU (x, y, z, w) for yaw about z then pitch about y."""
     cy, sy, cp, sp = math.cos(yaw / 2), math.sin(yaw / 2), math.cos(pitch / 2), math.sin(pitch / 2)
     return (-sy * sp, cy * sp, sy * cp, cy * cp)
+
+
+def quat_mul(a, b):  # (x, y, z, w): a then b in a's frame
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
+
+
+def palm_roll(side, palms):  # hand frame: x along the fingers, z out of the back of the hand
+    a = 0.0 if palms == 'down' else (math.pi / 4 if side == 'right' else -math.pi / 4)   # half angle of +-90 deg
+    return (math.sin(a), 0.0, 0.0, math.cos(a))
 
 
 def quat_matrix(q):
@@ -137,6 +150,8 @@ def main():
     a.add_argument('--switch-ns', default='', help='T:NS change the namespace at T [s], as SetNamespace does')
     a.add_argument('--controllers', action='store_true', help='controllers follow the wrist path, triggers = grip')
     a.add_argument('--look', action='store_true', help='headset yaws +-0.4 rad (period 8 s) and dips 0.3 rad')
+    a.add_argument('--palms', default='in', choices=['in', 'down'],
+                   help='tracked hands: palms facing each other (thumbs up, as when collecting) or down')
     a.add_argument('--walk', action='store_true', help='walk to the table and once around it (overrides --look)')
     a.add_argument('--input', default='', help='T:hand|controller,... publish quest/teleop_input at T [s]')
     a.add_argument('--press', default='', help='T:IDX,... hold Joy button IDX for 0.3 s from T [s]')
@@ -217,7 +232,7 @@ def main():
             msg.header.frame_id, msg.header.stamp = o.frame, stamp
             sy = 1.0 if s == 'left' else -1.0
             wrist = np.array([0.4 + o.reach * math.sin(2 * math.pi * t / 4), 0.2 * sy, 0.9])
-            q = quat_from_yaw_pitch(0.2 * math.sin(2 * math.pi * t / 5), 0.0)
+            q = quat_mul(quat_from_yaw_pitch(0.2 * math.sin(2 * math.pi * t / 5), 0.0), palm_roll(s, o.palms))
             if s in sides and tracked:
                 for p_ruf, q_ruf in hand_poses_ruf(s, grip, wrist, q):
                     pose = Pose()
