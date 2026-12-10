@@ -151,6 +151,14 @@ public class RobotSettings
     }
     public bool HasLayout => PlayerPrefs.HasKey(_prefix + "Layout");
 
+    // Opacity of the operator's hand / controller models in first person (HandModelFade.Steps; 0 = hidden with the
+    // bar, as before). Default: half for floating end effectors (the gripper sits in the hand), else 0.
+    public float HandOpacity
+    {
+        get => Mathf.Clamp01(PlayerPrefs.GetFloat(_prefix + "HandOpacity", _robot.modelAtTrackingOrigin ? 0.5f : 0f));
+        set => PlayerPrefs.SetFloat(_prefix + "HandOpacity", Mathf.Clamp01(value));
+    }
+
     public CameraSettings Camera(RobotProfile.CameraConfig cam) => new CameraSettings(_prefix + "cam/" + Sanitize(cam.topicSuffix) + "/");
 
     static string Sanitize(string topicSuffix) => (topicSuffix ?? "").Replace('/', '_');
@@ -170,6 +178,7 @@ public class RobotSettings
     {
         PlayerPrefs.DeleteKey(_prefix + "ModelOn");
         PlayerPrefs.DeleteKey(_prefix + "Layout");
+        PlayerPrefs.DeleteKey(_prefix + "HandOpacity");
         foreach (var cam in _robot.cameras) Camera(cam).Clear();
         PlayerPrefs.SetInt(MigratedKey, 1);
         PlayerPrefs.Save();

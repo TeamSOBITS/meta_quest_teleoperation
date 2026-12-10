@@ -52,6 +52,9 @@ public class TeleopHud : MonoBehaviour
     public void SetRobotModel(bool on, bool save = true) => _view.SetRobotModel(on, save);
     public void SetCameraLayout(string layout, bool save = true) => _view.SetCameraLayout(layout, save);
     public void Recenter() => _view.Recenter();
+    public float HandOpacity => _view.HandOpacity;
+    public void SetHandOpacity(float opacity, bool save = true) => _view.SetHandOpacity(opacity, save);
+    public HandModelFade HandFade => _view.HandFade;
     public StatusStrip Strip => _view.Strip;
     public bool ControllerVisualsHidden => _view.ControllerVisualsHidden;
     public int HiddenVisualCount => _view.HiddenVisualCount;

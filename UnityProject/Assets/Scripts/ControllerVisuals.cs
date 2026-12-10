@@ -10,6 +10,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals;
 /// pinch / poke visuals), the ray's XRInteractorLineVisual (it re-enables its LineRenderer every
 /// frame) and the XRHandMeshController (it re-enables the hand mesh on tracking changes). The
 /// GameObjects and interactors stay active, so input, the menu button and the hand gesture work.
+/// Objects in <see cref="SetKept"/> (the hand / controller models while HandModelFade draws them) stay drawn.
 /// </summary>
 public class ControllerVisuals
 {
@@ -18,6 +19,7 @@ public class ControllerVisuals
     readonly List<Hidden> _hidden = new List<Hidden>();
     readonly HashSet<Object> _hiddenKnown = new HashSet<Object>();
     bool _dirty;
+    ICollection<Object> _kept;
 
     public bool IsHidden { get; private set; }
     // Renderers (and visual behaviours) currently switched off by this.
@@ -46,6 +48,18 @@ public class ControllerVisuals
         DevLog.Log("[TeleopHud]", $"controller visuals {(hide ? "hidden" : "shown")}" + (hide ? $" ({_hidden.Count} objects)" : ""));
     }
 
+    // Leave these drawn (null = hide everything, as before); applied at once while hidden.
+    public void SetKept(ICollection<Object> kept)
+    {
+        if (kept == _kept) return;
+        _kept = kept;
+        if (!IsHidden) return;
+        SetHidden(false);
+        SetHidden(true);
+    }
+
+    bool Kept(Object o) => _kept != null && _kept.Contains(o);
+
     // The modality switched between controllers and hands: other objects are active now; look again.
     void OnInputModeChanged(XRInputModalityManager.InputMode _) => _dirty = true;
 
@@ -57,11 +71,11 @@ public class ControllerVisuals
         {
             if (root == null) continue;
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
-                if (_hiddenKnown.Add(r)) { _hidden.Add(new Hidden { renderer = r, restore = r.enabled }); r.enabled = false; }
+                if (!Kept(r) && _hiddenKnown.Add(r)) { _hidden.Add(new Hidden { renderer = r, restore = r.enabled }); r.enabled = false; }
             foreach (var l in root.GetComponentsInChildren<XRInteractorLineVisual>(true))
                 if (_hiddenKnown.Add(l)) { _hidden.Add(new Hidden { behaviour = l, restore = l.enabled }); l.enabled = false; }
             foreach (var m in root.GetComponentsInChildren<XRHandMeshController>(true))
-                if (_hiddenKnown.Add(m)) { _hidden.Add(new Hidden { behaviour = m, restore = m.enabled }); m.enabled = false; }
+                if (!Kept(m) && _hiddenKnown.Add(m)) { _hidden.Add(new Hidden { behaviour = m, restore = m.enabled }); m.enabled = false; }
         }
     }
 

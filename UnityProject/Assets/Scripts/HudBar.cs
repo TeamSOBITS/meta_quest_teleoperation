@@ -10,11 +10,13 @@ using UnityEngine.UI;
 ///   |-----------------------------------------------------------------------------|
 ///   | [x] Control robot [ ] Lazy follow | [x] Head Camera   [x] Hand Camera | [Reset layout]|
 ///   | [ ] Passthrough [x] Compressed img| [x] Front Camera  [ ] Back Camera | [<- Robots   ]|
-///   | [ ] Robot model                   |                                   | [Recenter    ]|
+///   | [ ] Robot model   [Hands: 50 %]   |                                   | [Recenter    ]|
 ///   | Camera layout [Blocks][First person]| (hint, first-person layout only) |               |
 ///   +-----------------------------------------------------------------------------+
 ///
 /// Robot model shows the robot's 3D model around you (greyed "(no model)" for robots without one).
+/// Hands (first person only) steps the opacity of your own hand / controller models: off, 25 ... 100 %
+/// (see HandModelFade), so the end effector under your hand shows through more or less.
 /// Camera layout (only with the model on): Blocks keeps the camera blocks, First person shows the
 /// head camera at its true field of view and the hand cameras at the hands. Compressed images off
 /// subscribes the raw image topics instead; it reopens the robot screen (subscriptions cannot be
@@ -59,7 +61,7 @@ public partial class HudBar : MonoBehaviour
     QuestControllerPublisher _publisher;
     TeleopHud _hud;
     Toggle _modelToggle;
-    Button _blocksButton, _firstPersonButton, _recenter;
+    Button _blocksButton, _firstPersonButton, _recenter, _handsButton;
     TextMeshProUGUI _fpHint;
     TextMeshProUGUI _ip, _pillText, _joyText;
     Image _pill, _joyChip, _outline;
@@ -245,6 +247,10 @@ public partial class HudBar : MonoBehaviour
         _modelToggle = HudUi.Toggle(root, "Robot model", body, hud.RobotModelOn, on => hud.SetRobotModel(on));
         _modelToggle.interactable = images.Profile.HasModel && !images.InSetup;
         HudUi.Place((RectTransform)_modelToggle.transform, PaddingMm, at.Row(2), at.Half, RowHeightMm);
+        _handsButton = HudUi.Button(root, HandModelFade.Label(hud.HandOpacity), body,
+                                    () => hud.SetHandOpacity(HandModelFade.Next(hud.HandOpacity)));
+        _handsButton.interactable = images.Profile.HasModel;
+        HudUi.Place((RectTransform)_handsButton.transform, at.RightX, at.Row(2), at.Half, RowHeightMm);
 
         // Camera layout: segmented Blocks | First person, only usable while the model is on.
         float segFont = body * 0.9f, segW = (JoyColumnMm - LayoutLabelMm - 2f * GapMm) / 2f;
@@ -270,6 +276,11 @@ public partial class HudBar : MonoBehaviour
         Segment(_firstPersonButton, layout == FirstPersonView.LayoutFirstPerson, model);
         if (_recenter != null) _recenter.gameObject.SetActive(model);
         if (_fpHint != null) _fpHint.gameObject.SetActive(_hud.FirstPerson);
+        if (_handsButton != null)
+        {
+            _handsButton.interactable = _hud.FirstPerson;   // the hand models are only changed in first person
+            _handsButton.GetComponentInChildren<TextMeshProUGUI>().text = HandModelFade.Label(_hud.HandOpacity);
+        }
     }
 
     // Segmented control look: the selected button is tinted with the accent colour (25 %), text white.

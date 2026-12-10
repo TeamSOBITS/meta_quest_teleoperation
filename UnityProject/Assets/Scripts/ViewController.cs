@@ -34,11 +34,15 @@ public class ViewController : MonoBehaviour
     HandGhost _ghost;
     BaseVelocity _baseVel;
     readonly ControllerVisuals _visuals = new ControllerVisuals();
+    readonly HandModelFade _fade = new HandModelFade();
     bool _fpApplied;   // the first-person layout was in effect after the last ApplyView
 
     public void Init(TeleopHud hud) => _hud = hud;
 
     public bool ControllerVisualsHidden => _visuals.IsHidden;
+    public HandModelFade HandFade => _fade;
+    // Opacity of the operator's hand / controller models in first person (kept per robot, see HandModelFade).
+    public float HandOpacity { get; private set; }
     public int HiddenVisualCount => _visuals.Count;
     public StatusStrip Strip => _strip;
 
@@ -56,6 +60,7 @@ public class ViewController : MonoBehaviour
         {
             Settings.EnsureMigrated(profile);
             var saved = Settings.For(profile);
+            HandOpacity = saved.HandOpacity;
             bool model = saved.ModelOn;
             string layout = saved.Layout;
             // Floating end effectors: nothing to see without the model, so first person until the user changes it.
@@ -108,6 +113,19 @@ public class ViewController : MonoBehaviour
             Settings.Save();
         }
         ApplyView();
+    }
+
+    public void SetHandOpacity(float opacity, bool save = true)
+    {
+        HandOpacity = Mathf.Clamp01(opacity);
+        var profile = Images != null ? Images.Profile : null;
+        if (profile != null && save)
+        {
+            Settings.For(profile).HandOpacity = HandOpacity;
+            Settings.Save();
+        }
+        UpdateControllerVisuals();
+        ViewChanged?.Invoke();
     }
 
     // Bring the scene in line with RobotModelOn / CameraLayout. Safe to repeat.
@@ -245,8 +263,14 @@ public class ViewController : MonoBehaviour
         UpdateControllerVisuals();
     }
 
+    // First person: hand / controller models at HandOpacity (bar shown or not); the rest hidden while the bar is.
     void UpdateControllerVisuals()
-        => _visuals.SetHidden(FirstPerson && Bar != null && !Bar.gameObject.activeSelf);
+    {
+        bool fade = FirstPerson && HandOpacity > 0f;
+        _fade.Apply(fade ? HandOpacity : 0f);
+        _visuals.SetKept(fade ? _fade.Meshes : null);
+        _visuals.SetHidden(FirstPerson && Bar != null && !Bar.gameObject.activeSelf);
+    }
 
     // Arm targets and base velocity exist while the robot model is on, hand cams and the hand ghost in the first-person layout.
     void SyncOverlays()
@@ -281,5 +305,9 @@ public class ViewController : MonoBehaviour
 
     void LateUpdate() => _visuals.Tick();
 
-    void OnDestroy() => _visuals.SetHidden(false);
+    void OnDestroy()
+    {
+        _visuals.SetHidden(false);
+        _fade.Apply(0f);
+    }
 }

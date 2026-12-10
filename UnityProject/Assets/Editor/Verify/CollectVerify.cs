@@ -115,6 +115,7 @@ public static class CollectVerify
         var model = ModelChecks();
         yield return Wait(0.3);
         if (!Live) PoseChecks(model);   // live, the sim's /tf moves the grippers
+        if (!Live) HandModelChecks(model);
         // the bar checks below run in the blocks layout (first person hides the bar)
         var hud = Object.FindFirstObjectByType<TeleopHud>();
         hud.SetCameraLayout(FirstPersonView.LayoutBlocks, save: false);
@@ -314,6 +315,52 @@ public static class CollectVerify
             Tf("left_float_y_link", "left_float_z_link", 0, 0, 0.9),
         }));
         return model;
+    }
+
+    // The operator's hand models see-through over the grippers: default half for YUBI (sim), the bar's steps, kept per
+    // robot, the original hand material back at 0. Pictures: the left hand mesh (bind pose, no tracking in the editor)
+    // placed on the left gripper at 25 / 50 / 100 %.
+    static void HandModelChecks(RobotModel model)
+    {
+        var hud = Object.FindFirstObjectByType<TeleopHud>();
+        var fade = hud.HandFade;
+        Check(Mathf.Approximately(hud.HandOpacity, 0.5f) && fade.Count > 0 && Mathf.Abs(fade.HandAlpha() - 0.5f) < 1e-3f,
+              $"hand models at the default 50 % ({fade.Count} renderers, hand alpha {fade.HandAlpha():F2})");
+        hud.SetHandOpacity(HandModelFade.Next(hud.HandOpacity));
+        Check(Mathf.Abs(fade.HandAlpha() - 0.75f) < 1e-3f && Mathf.Approximately(PlayerPrefs.GetFloat("v2/robot/YUBI_FLOATING/HandOpacity", -1f), 0.75f),
+              $"Hands step -> {HandModelFade.Label(hud.HandOpacity)}, kept per robot");
+        var modality = Object.FindFirstObjectByType<UnityEngine.XR.Interaction.Toolkit.Inputs.XRInputModalityManager>();
+        var mesh = modality.leftHand.GetComponentInChildren<UnityEngine.XR.Hands.XRHandMeshController>(true).handMeshRenderer;
+        hud.SetHandOpacity(0f);
+        int hiddenOff = hud.HiddenVisualCount;
+        bool original = fade.Count == 0 && mesh.sharedMaterials.Any(m => m != null && m.name.StartsWith("Unity_Hand"));
+        hud.SetHandOpacity(0.5f);   // both counts from a fresh scan: only the hand / controller models differ
+        Check(original && hiddenOff - hud.HiddenVisualCount == fade.Meshes.Count,
+              $"off: original hand material back and the models hidden with the bar ({hiddenOff} hidden; at 50 % {hud.HiddenVisualCount}, {fade.Meshes.Count} models kept)");
+        var z = model.Frame("left_float_z_link");
+        var eye = model.Root.TransformPoint(new Vector3(-0.1f, 1.3f, 0.02f));
+        var visual = mesh.transform.parent;
+        bool active = modality.leftHand.activeSelf;
+        var driver = mesh.GetComponentInParent<UnityEngine.XR.Hands.XRHandMeshController>(true);
+        Transform Bone(string n) => visual.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
+        foreach (var o in new[] { 0.25f, 0.5f, 1f })
+        {
+            hud.SetHandOpacity(o);
+            modality.leftHand.SetActive(true);
+            driver.enabled = false;
+            mesh.enabled = true;
+            // palm down 4 cm over the gripper, fingers forward, thumb side to the right (a left hand)
+            Vector3 f0 = Bone("L_MiddleTip").position - Bone("L_Wrist").position;
+            Vector3 r0 = Bone("L_IndexProximal").position - Bone("L_LittleProximal").position;
+            Vector3 f = model.Root.forward, r = model.Root.right;
+            visual.rotation = Quaternion.LookRotation(f, Vector3.Cross(f, r)) * Quaternion.Inverse(Quaternion.LookRotation(f0, Vector3.Cross(f0, r0)))
+                              * visual.rotation;
+            visual.position += z.position + model.Root.up * 0.04f - Bone("L_Palm").position;
+            ShotFrom($"collect_hand_model_{Mathf.RoundToInt(o * 100)}", eye, Quaternion.LookRotation(z.position - eye, Vector3.up), 40f);
+        }
+        modality.leftHand.SetActive(active);
+        driver.enabled = true;
+        hud.SetHandOpacity(0.5f);
     }
 
     // After FeedPoses and a frame (RobotModel applies /tf in LateUpdate).
