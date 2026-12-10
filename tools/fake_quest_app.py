@@ -9,6 +9,9 @@ Hand shapes come from sobits_teleop's synthetic_hand (grip cycles 0..1). Poses a
 and converted with the ROS-TCP-Connector FLU formulas, as the app does. Run inside the ROS container:
   python3 tools/fake_quest_app.py --ns sobit_home --hands right --seconds 20 [--untracked 8:11] [--switch-ns 14:sobit_light]
   [--arm-enable --reach 0.1]   arm tracking (sobits_teleop arm_from_hand:=true), enable axis held
+  [--controllers] [--look] [--input 5:hand] [--press 3:4,20:4,22:5]   floating collection (floating_collect):
+  controllers move like the wrists and their triggers follow the grip cycle, the head looks left/right,
+  /<ns>/quest/teleop_input is switched at T, Joy button IDX is held for 0.3 s at T (recorder: 4 record, 5 save).
 """
 import argparse
 import math
@@ -24,6 +27,7 @@ from ament_index_python.packages import get_package_prefix
 from geometry_msgs.msg import Pose, PoseArray, TransformStamped
 from rclpy.serialization import serialize_message
 from sensor_msgs.msg import Joy
+from std_msgs.msg import String
 from tf2_msgs.msg import TFMessage
 
 sys.path.insert(0, os.path.join(get_package_prefix('sobits_teleop'), 'lib', 'sobits_teleop'))
@@ -118,6 +122,10 @@ def main():
     a.add_argument('--arm-enable', action='store_true', help='hold the arm enable axis (7, right grip) at 1')
     a.add_argument('--reach', type=float, default=0.05, help='wrist forward/back amplitude [m]')
     a.add_argument('--switch-ns', default='', help='T:NS change the namespace at T [s], as SetNamespace does')
+    a.add_argument('--controllers', action='store_true', help='controllers follow the wrist path, triggers = grip')
+    a.add_argument('--look', action='store_true', help='headset yaws +-0.4 rad (period 8 s) and dips 0.3 rad')
+    a.add_argument('--input', default='', help='T:hand|controller,... publish quest/teleop_input at T [s]')
+    a.add_argument('--press', default='', help='T:IDX,... hold Joy button IDX for 0.3 s from T [s]')
     o = a.parse_args()
 
     link = Link(o.host, o.port)
@@ -137,6 +145,10 @@ def main():
 
     link.register('/tf', 'tf2_msgs/TFMessage')
     joy_t, hand_t = register(ns)
+    input_t = f'/{ns}/quest/teleop_input' if ns else '/quest/teleop_input'
+    link.register(input_t, 'std_msgs/String')
+    inputs = [(float(x.split(':')[0]), x.split(':')[1]) for x in o.input.split(',') if x]
+    presses = [(float(x.split(':')[0]), int(x.split(':')[1])) for x in o.press.split(',') if x]
     time.sleep(2.0)                                      # the app's registration gate (RegistrationDelaySeconds)
 
     lost = tuple(map(float, o.untracked.split(':'))) if o.untracked else None
@@ -159,11 +171,23 @@ def main():
         stamp.sec, stamp.nanosec = int(now), int((now % 1) * 1e9)
         grip = 0.5 - 0.5 * math.cos(2 * math.pi * t / o.period)
         tracked = not (lost and lost[0] <= t < lost[1])
-        tfs = [tf(o.frame, 'hmd_odom', ruf_from_flu([0.0, 0.0, 1.2]), (0.0, 0.0, 0.0, 1.0), stamp)]
+        q_hmd = (quat_from_yaw_pitch(0.4 * math.sin(2 * math.pi * t / 8), 0.3) if o.look else (0.0, 0.0, 0.0, 1.0))
+        tfs = [tf(o.frame, 'hmd_odom', ruf_from_flu([0.0, 0.0, 1.2]), ruf_quat_from_flu(q_hmd), stamp)]
         for s in ('left', 'right'):
             sy = 1.0 if s == 'left' else -1.0
-            tfs.append(tf(o.frame, f'{s}_controller_odom', ruf_from_flu([0.35, 0.2 * sy, 0.9]),
-                          ruf_quat_from_flu((0.0, 0.0, 0.0, 1.0)), stamp))
+            if o.controllers:
+                c = [0.55 + o.reach * math.sin(2 * math.pi * t / 4), 0.15 * sy, 0.85]
+                qc = quat_from_yaw_pitch(0.2 * math.sin(2 * math.pi * t / 5), 0.5)
+            else:
+                c, qc = [0.35, 0.2 * sy, 0.9], (0.0, 0.0, 0.0, 1.0)
+            tfs.append(tf(o.frame, f'{s}_controller_odom', ruf_from_flu(c), ruf_quat_from_flu(qc), stamp))
+        if o.controllers:
+            joy.axes[2] = joy.axes[6] = float(grip)
+        joy.buttons = [1 if any(t0p <= t < t0p + 0.3 and b == i for t0p, b in presses) else 0 for i in range(7)]
+        while inputs and t >= inputs[0][0]:
+            link.publish(input_t, String(data=inputs[0][1]))
+            print(f'[fake_quest_app] t={t:.1f}s input -> {inputs[0][1]}', flush=True)
+            inputs.pop(0)
         for s in ('left', 'right'):
             msg = PoseArray()
             msg.header.frame_id, msg.header.stamp = o.frame, stamp
