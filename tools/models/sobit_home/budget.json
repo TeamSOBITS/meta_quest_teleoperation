@@ -1,7 +1,7 @@
 {
   "_comment": "Triangle budget PER MESH FILE (each URDF instance of the file reuses it). Files with fewer triangles than the budget are kept as-is. DAE budgets are the total over all material variants.",
   "_default": 5000,
-  "_total_instanced_max": 250000,
+  "_total_instanced_max": 275000,
   "wheel/wheel_base.stl": 3000,
   "wheel/wheel_drive.stl": 2000,
   "wheel/wheel_steer.stl": 3000,
@@ -41,5 +41,19 @@
   "sensor/mic_rode.stl": 2000,
   "sensor/mic_mount.dae": 3000,
   "ext/urg_node/hokuyo_ust.stl": 3000,
-  "ext/realsense2_description/d415.stl": 3000
+  "ext/realsense2_description/d415.stl": 3000,
+  "_total_instanced_max_comment": "Both hand variants (EN02-OP, YUBI) are instanced in one model; the app shows one per side, so the visible total stays below 250000.",
+  "ext/yubi_description/lab/camera_elp.STL": 1000,
+  "ext/yubi_description/lab/gripper_body.STL": 2500,
+  "ext/yubi_description/lab/gripper_metal.STL": 2000,
+  "ext/yubi_description/lab/gripper_servo.STL": 1500,
+  "hand/yubi/flange_sobit_home.STL": 1500,
+  "ext/yubi_description/lab/hand_left_left_finger_link.STL": 1500,
+  "ext/yubi_description/lab/hand_left_left_finger_link_metal.STL": 1000,
+  "ext/yubi_description/lab/hand_left_right_finger_link.STL": 1500,
+  "ext/yubi_description/lab/hand_left_right_finger_link_metal.STL": 1000,
+  "ext/yubi_description/lab/hand_right_left_finger_link.STL": 1500,
+  "ext/yubi_description/lab/hand_right_left_finger_link_metal.STL": 1000,
+  "ext/yubi_description/lab/hand_right_right_finger_link.STL": 1500,
+  "ext/yubi_description/lab/hand_right_right_finger_link_metal.STL": 1000
 }
