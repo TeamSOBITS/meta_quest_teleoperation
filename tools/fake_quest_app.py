@@ -12,6 +12,8 @@ and converted with the ROS-TCP-Connector FLU formulas, as the app does. Run insi
   [--controllers] [--look] [--input 5:hand] [--press 3:4,20:4,22:5]   floating collection (floating_collect):
   controllers move like the wrists and their triggers follow the grip cycle, the head looks left/right,
   /<ns>/quest/teleop_input is switched at T, Joy button IDX is held for 0.3 s at T (recorder: 4 record, 5 save).
+  [--walk]   walking (floating_collect table_top): stand 1 m behind the table, walk 0.75 m to it, then circle it
+  once (radius 1 m, 30 s) facing it, hands in front of the body; the head yaws through a full turn.
 """
 import argparse
 import math
@@ -49,6 +51,17 @@ def flu_quat_from_ruf(q):  # (x, y, z, w)
 
 def ruf_quat_from_flu(q):
     return (-q[1], q[2], q[0], -q[3])
+
+
+# Table centre (0.75, 0) in base_footprint; the walk: stand at x = -1 (0-3 s), walk to x = -0.25 (3-6 s), circle the
+# table at 1 m facing it (6-36 s, counter-clockwise: the yaw passes +-pi on the far side), stand (36 s on).
+def walk_pose(t):
+    cx = 0.75
+    if t < 6.0:
+        x = -1.0 + 0.75 * min(1.0, max(0.0, (t - 3.0) / 3.0))
+        return x, 0.0, 0.0
+    a = math.pi + 2 * math.pi * min(1.0, (t - 6.0) / 30.0)   # angle of the body around the centre
+    return cx + math.cos(a), math.sin(a), math.atan2(-math.sin(a), cx - (cx + math.cos(a)))
 
 
 def quat_from_yaw_pitch(yaw, pitch):
@@ -124,6 +137,7 @@ def main():
     a.add_argument('--switch-ns', default='', help='T:NS change the namespace at T [s], as SetNamespace does')
     a.add_argument('--controllers', action='store_true', help='controllers follow the wrist path, triggers = grip')
     a.add_argument('--look', action='store_true', help='headset yaws +-0.4 rad (period 8 s) and dips 0.3 rad')
+    a.add_argument('--walk', action='store_true', help='walk to the table and once around it (overrides --look)')
     a.add_argument('--input', default='', help='T:hand|controller,... publish quest/teleop_input at T [s]')
     a.add_argument('--press', default='', help='T:IDX,... hold Joy button IDX for 0.3 s from T [s]')
     o = a.parse_args()
@@ -172,10 +186,20 @@ def main():
         grip = 0.5 - 0.5 * math.cos(2 * math.pi * t / o.period)
         tracked = not (lost and lost[0] <= t < lost[1])
         q_hmd = (quat_from_yaw_pitch(0.4 * math.sin(2 * math.pi * t / 8), 0.3) if o.look else (0.0, 0.0, 0.0, 1.0))
-        tfs = [tf(o.frame, 'hmd_odom', ruf_from_flu([0.0, 0.0, 1.2]), ruf_quat_from_flu(q_hmd), stamp)]
+        head = [0.0, 0.0, 1.2]
+        if o.walk:
+            bx, by, yaw = walk_pose(t)
+            bob = 0.015 * math.sin(2 * math.pi * 1.8 * t) if 3.0 <= t < 36.0 else 0.0   # steps
+            head = [bx + 0.08 * math.cos(yaw), by + 0.08 * math.sin(yaw), 1.5 + bob]
+            q_hmd = quat_from_yaw_pitch(yaw, 0.45)
+        tfs = [tf(o.frame, 'hmd_odom', ruf_from_flu(head), ruf_quat_from_flu(q_hmd), stamp)]
         for s in ('left', 'right'):
             sy = 1.0 if s == 'left' else -1.0
-            if o.controllers:
+            if o.walk:   # hands in front of the body, turning with it
+                fx, fy = 0.45 + o.reach * math.sin(2 * math.pi * t / 4), 0.18 * sy
+                c = [bx + fx * math.cos(yaw) - fy * math.sin(yaw), by + fx * math.sin(yaw) + fy * math.cos(yaw), 0.95]
+                qc = quat_from_yaw_pitch(yaw, 0.5)
+            elif o.controllers:
                 c = [0.55 + o.reach * math.sin(2 * math.pi * t / 4), 0.15 * sy, 0.85]
                 qc = quat_from_yaw_pitch(0.2 * math.sin(2 * math.pi * t / 5), 0.5)
             else:
