@@ -48,9 +48,10 @@ public static class SelectionShot
         var root = GameObject.Find("Robot Selection Screen");
         Check(root != null, "selection screen exists");
         var cards = root.GetComponentsInChildren<UnityEngine.UI.Button>().Where(b => b.name.StartsWith("Card ") && b.name != "Card Add robot").ToList();
-        Check(cards.Count == 2, $"two robot cards plus Add robot ({string.Join(", ", cards.Select(c => c.name))})");
+        Check(cards.Count == 3, $"three robot cards plus Add robot ({string.Join(", ", cards.Select(c => c.name))})");
         var texts = root.GetComponentsInChildren<TMPro.TextMeshProUGUI>().Select(t => t.text).ToList();
-        Check(texts.Contains("/sobit_home  ·  3 cameras") && texts.Contains("/sobit_light  ·  4 cameras"), "cards show namespace and camera count");
+        Check(texts.Contains("/sobit_home  ·  3 cameras") && texts.Contains("/sobit_light  ·  4 cameras")
+              && texts.Contains("/yubi_floating  ·  3 cameras"), "cards show namespace and camera count");
         Check(texts.Contains("127.0.0.2"), "IP row shows the saved IP");
         Check(!texts.Any(t => t.Contains("reachable")), "no ping pill on the IP row (UnityEngine.Ping does not work on Quest)");
 

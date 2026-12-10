@@ -95,7 +95,7 @@ public class RobotPresence : MonoBehaviour
     {
         string prefix = "/" + robot.robotNamespace.Trim('/') + "/";
         return topics.Any(t => t.Key.StartsWith(prefix)
-                               && !CameraDiscovery.IsImage(t.Value) && !TeleopConventions.IsOwnHandTopic(t.Key)
+                               && !CameraDiscovery.IsImage(t.Value) && !TeleopConventions.IsOwnTopic(t.Key)
                                && !t.Value.Replace("/msg/", "/").Equals("sensor_msgs/Joy"));
     }
 

@@ -18,7 +18,7 @@ public class HandRetargetStatus : MonoBehaviour
     static HandRetargetStatus Current;    // the live instance; the subscriptions forward to it
 
     [Serializable]
-    public class Data { public string side = "", hand = "", backend = "", mode = "", state = ""; }
+    public class Data { public string side = "", hand = "", backend = "", mode = "", state = "", input = ""; }
 
     readonly Data[] _msg = new Data[2];   // 0 = left, 1 = right
     readonly float[] _receivedAt = { float.NegativeInfinity, float.NegativeInfinity };
@@ -83,11 +83,13 @@ public static class HandStatusRule
         return state == Tracked ? s + " tracking" : state == Lost ? s + " HOLD" : s + " no hand";
     }
 
-    /// <summary>Muted line: "3finger · dex" (EN02-OP), "yubi · rules" (one-mode hands).</summary>
+    /// <summary>Muted line: "3finger · dex" (EN02-OP), "yubi · rules" (one-mode hands), "yubi · controller"
+    /// (controller input: pose + trigger, no retargeting backend).</summary>
     public static string Detail(HandRetargetStatus.Data d)
     {
         if (d == null) return "";
         string what = string.IsNullOrEmpty(d.mode) || d.mode == "default" ? d.hand : d.mode;
+        if (d.input == TeleopConventions.InputController) return $"{what} · controller";
         return string.IsNullOrEmpty(d.backend) ? what : $"{what} · {d.backend}";
     }
 

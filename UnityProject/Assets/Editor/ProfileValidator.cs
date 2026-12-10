@@ -41,7 +41,8 @@ public static class ProfileValidator
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var p = AssetDatabase.LoadAssetAtPath<RobotProfile>(path);
                 string n = p.name;
-                Check(p.HasModel, $"{n}: has a model prefab");
+                // Collection-only profiles (no robot: YUBI (sim)) have no model to check against.
+                Check(p.HasModel || p.collectControls, $"{n}: has a model prefab (or is a collection-only profile)");
                 if (!p.HasModel) continue;
                 var links = new HashSet<string>(p.modelPrefab.GetComponentsInChildren<RobotLink>(true).Select(l => l.frame));
                 var missing = MissingFrames(p, links);

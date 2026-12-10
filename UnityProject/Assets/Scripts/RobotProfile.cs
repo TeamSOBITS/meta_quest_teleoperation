@@ -156,6 +156,9 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     // Horizontal field of view (rad) used until camera_info arrives; 0 = FallbackHfov.
     public float defaultHfov;
     public const float FallbackHfov = 1.2f;
+    // Data collection without a robot (sobits_teleop floating_collect): the bar gets the Input (controller / hand)
+    // switch and Record / Save / Discard buttons (CollectControls), for hand tracking where no buttons are held.
+    public bool collectControls;
 
     public bool HasModel => modelPrefab != null;
 

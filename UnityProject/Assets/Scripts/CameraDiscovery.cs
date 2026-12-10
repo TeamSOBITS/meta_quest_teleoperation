@@ -78,7 +78,7 @@ public static class CameraDiscovery
     // Namespace for a robot without cameras: the first segment shared by all its namespaced
     // topics (e.g. /my_robot/joint_states, /my_robot/odom -> my_robot), or "" if they differ.
     public static string RobotNamespace(IEnumerable<string> topics)
-        => CommonNamespace(topics.Where(t => !SystemTopics.Contains(t) && !TeleopConventions.IsOwnHandTopic(t) && t.Trim('/').Contains('/')));
+        => CommonNamespace(topics.Where(t => !SystemTopics.Contains(t) && !TeleopConventions.IsOwnTopic(t) && t.Trim('/').Contains('/')));
 
     // Colour image topics (compressed or raw) that could be cameras, depth excluded.
     public static bool IsCameraCandidate(string topic, string type)

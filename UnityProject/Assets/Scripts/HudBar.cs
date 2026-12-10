@@ -105,8 +105,10 @@ public partial class HudBar : MonoBehaviour
         return bar;
     }
 
-    // Camera toggles, plus "Find cameras" and "Joy namespace" for added robots, fill the camera columns row by row.
-    static int CameraSlots(ImageSubscriber images) => images.Panels.Count + (images.Profile.isCustom ? 2 : 0);
+    // Camera toggles, plus "Find cameras" and "Joy namespace" for added robots and the collection buttons
+    // (RobotProfile.collectControls), fill the camera columns row by row.
+    static int CameraSlots(ImageSubscriber images)
+        => images.Panels.Count + (images.Profile.isCustom ? 2 : 0) + (images.Profile.collectControls ? CollectSlots : 0);
     static int CameraRows(ImageSubscriber images) => Mathf.CeilToInt(CameraSlots(images) / (float)CameraColumns);
 
     // Columns of the control area, in mm from the bar's top-left corner; `Top` is where its first row starts.
@@ -306,6 +308,7 @@ public partial class HudBar : MonoBehaviour
     {
         _ip.text = _publisher.DisplayedIp;
         UpdateVlaPill();
+        UpdateCollectButtons();
 
         if (_namespaceLabel != null)
         {

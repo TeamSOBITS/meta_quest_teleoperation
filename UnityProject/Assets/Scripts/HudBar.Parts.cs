@@ -20,11 +20,14 @@ public partial class HudBar
             HudUi.Place((RectTransform)t.transform, left, top, at.CameraColW, RowHeightMm);
         }
 
+        int next = images.Panels.Count;
+        if (images.Profile.collectControls) next = BuildCollectButtons(root, at, body, next);
+
         if (images.Profile.isCustom)
         {
-            at.CameraSlot(images.Panels.Count, out float findLeft, out float findTop);
+            at.CameraSlot(next, out float findLeft, out float findTop);
             HudUi.Place((RectTransform)BuildFindCameras(root, body, images).transform, findLeft, findTop, at.CameraColW, RowHeightMm);
-            at.CameraSlot(images.Panels.Count + 1, out float nsLeft, out float nsTop);
+            at.CameraSlot(next + 1, out float nsLeft, out float nsTop);
             HudUi.Place((RectTransform)BuildNamespaceButton(root, body, images).transform, nsLeft, nsTop, at.CameraColW, RowHeightMm);
         }
 

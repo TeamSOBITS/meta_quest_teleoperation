@@ -208,6 +208,7 @@ MonoBehaviour:
   robots:
   - {fileID: 11400000, guid: ceac44d6ee16440080fe0e1fb144c89c, type: 2}
   - {fileID: 11400000, guid: 3af47c2e42eb46bdb5c6b32c060d1d6d, type: 2}
+  - {fileID: 11400000, guid: b424dbf689324629bd956cb21f9fae0a, type: 2}
 --- !u!4 &1384641945
 Transform:
   m_ObjectHideFlags: 0

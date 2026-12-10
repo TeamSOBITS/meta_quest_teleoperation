@@ -42,4 +42,13 @@ public static class TeleopConventions
                              || topic.EndsWith("/" + string.Format(HandJointsTopic, RightSide)));
     // sobits_teleop hand_retarget (one node per retargeted side) publishes its status JSON on ~/status.
     public const string HandRetargetStatusTopic = "hand_retarget_{0}/status";
+    // std_msgs/String under the namespace (CollectControls): "controller" | "hand" for hand_retarget, and the
+    // recorder command ("record", "pause", "resume", "save", "delete") for sobits_teleop quest_record_bridge.
+    public const string TeleopInputTopic = "quest/teleop_input";
+    public const string RecordCommandTopic = "quest/record";
+    public const string InputController = "controller", InputHand = "hand";
+    // Every topic the app publishes under a namespace (not robot topics: robot detection skips them).
+    public static bool IsOwnTopic(string topic)
+        => IsOwnHandTopic(topic) || (topic != null && (topic.EndsWith("/" + TeleopInputTopic)
+                                                       || topic.EndsWith("/" + RecordCommandTopic)));
 }
