@@ -71,6 +71,16 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
         public Side side;     // marker colour; the hand camera of the same side is placed at effectorFrame
     }
 
+    // One end effector of one side: the model subtrees (links whose parent is an arm link) that only it has.
+    // Links it shares with the other variant but attaches differently are copies named "<link>__<name>".
+    [Serializable]
+    public class HandVariant
+    {
+        public string name;   // "en02_op", "yubi"
+        public Side side;
+        public string[] roots = Array.Empty<string>();
+    }
+
     // Pan / tilt head (StatusStrip gauge, first-person anchor). Limits (rad) are the joints' URDF limits
     // (filled by UrdfModelBuilder): pan is symmetric, tilt is up positive.
     [Serializable]
@@ -140,6 +150,9 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     public ArmConfig[] arms = Array.Empty<ArmConfig>();
     // Links (by frame-name prefix) hidden in first person: the head the user sits in.
     public string[] firstPersonHiddenLinkPrefixes = Array.Empty<string>();
+    // End effectors built into one model (tools/merge_hand_variant.py), per side; RobotModel shows the first variant
+    // of a side until a moving link of another one arrives on /tf. Empty = one end effector per arm.
+    public HandVariant[] handVariants = Array.Empty<HandVariant>();
     // Horizontal field of view (rad) used until camera_info arrives; 0 = FallbackHfov.
     public float defaultHfov;
     public const float FallbackHfov = 1.2f;

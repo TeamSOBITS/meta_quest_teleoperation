@@ -87,6 +87,25 @@ MonoBehaviour:
   firstPersonHiddenLinkPrefixes:
   - head_
   - mic_
+  handVariants:
+  - name: en02_op
+    side: 1
+    roots:
+    - hand_left_cmc_link
+    - hand_left_camera_base_link
+  - name: yubi
+    side: 1
+    roots:
+    - hand_left_connector_link
+  - name: en02_op
+    side: 2
+    roots:
+    - hand_right_cmc_link
+    - hand_right_camera_base_link
+  - name: yubi
+    side: 2
+    roots:
+    - hand_right_connector_link
   defaultHfov: 1.2113
   panFrame: 
   tiltFrame: 

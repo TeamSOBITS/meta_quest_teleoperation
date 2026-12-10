@@ -21,6 +21,12 @@ using UnityEngine;
 ///
 /// Subscribes once on the scene's ROSConnection; the callback ignores messages once this
 /// component is gone (the connector has no safe Unsubscribe, see RobotPresence).
+///
+/// Hand variants (<see cref="RobotProfile.handVariants"/>): a model may carry two end effectors per arm. Per side the
+/// first variant is shown; when a transform of a link inside another variant's subtrees arrives (its finger joints),
+/// that variant is shown instead and the other hidden. Links both variants have but attach differently are pinned to
+/// the active variant's copy ("&lt;link&gt;__&lt;variant&gt;"), so frames like hand_*_end_effector_link (ArmTargets,
+/// HandCamPip) follow the hand in use; the pinned link's own meshes are hidden.
 /// </summary>
 [DefaultExecutionOrder(150)]
 public class RobotModel : MonoBehaviour
@@ -36,8 +42,26 @@ public class RobotModel : MonoBehaviour
         public Quaternion rotation;
     }
 
+    class Pin
+    {
+        public Transform shared, copy, parent;
+        public Vector3 position;
+        public Quaternion rotation;
+        public List<Renderer> renderers;   // the shared link's own meshes (not its children's)
+    }
+
+    class Variant
+    {
+        public RobotProfile.HandVariant info;
+        public readonly List<Transform> roots = new List<Transform>();
+        public readonly List<Pin> pins = new List<Pin>();
+    }
+
     string _namespace;
     readonly Dictionary<string, Link> _links = new Dictionary<string, Link>();
+    readonly List<Variant> _variants = new List<Variant>();
+    readonly Dictionary<Link, Variant> _variantOf = new Dictionary<Link, Variant>();
+    readonly Variant[] _active = new Variant[3], _pending = new Variant[3];   // by RobotProfile.Side
     int _messagesInWindow;
     bool _firstAccepted;
     float _windowStart;
@@ -54,6 +78,9 @@ public class RobotModel : MonoBehaviour
     public Transform Frame(string name)
         => !string.IsNullOrEmpty(name) && _links.TryGetValue(name, out var l) ? l.transform : null;
 
+    // Name of the hand variant shown on a side, null when the profile has none for it.
+    public string HandVariant(RobotProfile.Side side) => _active[(int)side]?.info.name;
+
     // Creates the model from the profile's prefab under `parent` and starts following /tf.
     // Returns null (after logging) when the robot has no model.
     public static RobotModel Create(RobotProfile profile, Transform parent)
@@ -68,6 +95,7 @@ public class RobotModel : MonoBehaviour
         var model = go.AddComponent<RobotModel>();
         model._namespace = profile.robotNamespace;
         model.Init();
+        model.InitVariants(profile.handVariants);
         return model;
     }
 
@@ -101,6 +129,7 @@ public class RobotModel : MonoBehaviour
             link.position = t.transform.translation.From<FLU>();
             link.rotation = t.transform.rotation.From<FLU>();
             link.hasPose = true;
+            if (_variantOf.TryGetValue(link, out var v) && _active[(int)v.info.side] != v) _pending[(int)v.info.side] = v;
             AcceptedTransforms++;
             any = true;
         }
@@ -116,6 +145,8 @@ public class RobotModel : MonoBehaviour
 
     void LateUpdate()
     {
+        for (int side = 0; side < _pending.Length; side++)
+            if (_pending[side] != null) { Activate(_pending[side]); _pending[side] = null; }
         foreach (var link in _links.Values)
         {
             if (!link.hasPose) continue;
@@ -130,6 +161,71 @@ public class RobotModel : MonoBehaviour
             _messagesInWindow = 0;
             _windowStart = now;
         }
+    }
+
+    void InitVariants(RobotProfile.HandVariant[] variants)
+    {
+        if (variants == null) return;
+        foreach (var info in variants)
+        {
+            if (info == null || string.IsNullOrEmpty(info.name)) continue;
+            var v = new Variant { info = info };
+            foreach (var r in info.roots ?? Array.Empty<string>())
+            {
+                var root = Frame(r);
+                if (root == null) { Debug.LogWarning($"FPV: hand variant {info.name} root '{r}' not in the model"); continue; }
+                v.roots.Add(root);
+                foreach (var rl in root.GetComponentsInChildren<RobotLink>(true))
+                {
+                    if (string.IsNullOrEmpty(rl.frame) || !_links.TryGetValue(rl.frame, out var link)) continue;
+                    _variantOf[link] = v;
+                    string suffix = "__" + info.name;
+                    if (!rl.frame.EndsWith(suffix, StringComparison.Ordinal)) continue;
+                    var shared = Frame(rl.frame.Substring(0, rl.frame.Length - suffix.Length));
+                    if (shared != null) v.pins.Add(NewPin(shared, rl.transform));
+                }
+            }
+            if (v.roots.Count > 0) _variants.Add(v);
+        }
+        // Per side: the first variant listed is shown until another one's joints arrive.
+        foreach (var v in _variants)
+        {
+            int side = (int)v.info.side;
+            if (_active[side] == null) Activate(v);
+            else Show(v, false);
+        }
+    }
+
+    static Pin NewPin(Transform shared, Transform copy)
+    {
+        var own = new List<Renderer>();
+        foreach (var r in shared.GetComponentsInChildren<Renderer>(true))
+            if (r.GetComponentInParent<RobotLink>()?.transform == shared) own.Add(r);
+        return new Pin { shared = shared, copy = copy, parent = shared.parent, position = shared.localPosition,
+                         rotation = shared.localRotation, renderers = own };
+    }
+
+    void Activate(Variant v)
+    {
+        int side = (int)v.info.side;
+        var old = _active[side];
+        if (old == v) return;
+        if (old != null) Show(old, false);
+        Show(v, true);
+        _active[side] = v;
+        if (old != null) DevLog.Log("FPV", $"hand {v.info.side}: {old.info.name} -> {v.info.name}");
+    }
+
+    // Shows or hides a variant's subtrees; showing pins the shared links to its copies, hiding releases them.
+    static void Show(Variant v, bool on)
+    {
+        foreach (var p in v.pins)
+        {
+            if (on) { p.shared.SetParent(p.copy, false); p.shared.localPosition = Vector3.zero; p.shared.localRotation = Quaternion.identity; }
+            else if (p.shared.parent == p.copy) { p.shared.SetParent(p.parent, false); p.shared.localPosition = p.position; p.shared.localRotation = p.rotation; }
+            foreach (var r in p.renderers) if (r != null) r.enabled = !on;
+        }
+        foreach (var root in v.roots) root.gameObject.SetActive(on);
     }
 
     // "<ns>/base_footprint" -> "base_footprint"; frame ids without that prefix pass unchanged.

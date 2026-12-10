@@ -31,6 +31,7 @@ public class ViewController : MonoBehaviour
     StatusStrip _strip;
     HandCamPip _handCams;
     ArmTargets _targets;
+    HandGhost _ghost;
     BaseVelocity _baseVel;
     readonly ControllerVisuals _visuals = new ControllerVisuals();
     bool _fpApplied;   // the first-person layout was in effect after the last ApplyView
@@ -244,13 +245,14 @@ public class ViewController : MonoBehaviour
     void UpdateControllerVisuals()
         => _visuals.SetHidden(FirstPerson && Bar != null && !Bar.gameObject.activeSelf);
 
-    // Arm targets and base velocity exist while the robot model is on, hand cams in the first-person layout.
+    // Arm targets and base velocity exist while the robot model is on, hand cams and the hand ghost in the first-person layout.
     void SyncOverlays()
     {
         var model = _fpv != null ? _fpv.Model : null;
         var profile = Images != null ? Images.Profile : null;
         Sync(ref _handCams, model != null && FirstPerson, () => HandCamPip.Create(Images, model, profile));
         Sync(ref _targets, model != null, () => ArmTargets.Create(model, profile));
+        Sync(ref _ghost, model != null && FirstPerson, () => HandGhost.Create(model, profile, () => _hud.HandStatus));
         Sync(ref _baseVel, model != null, () => BaseVelocity.Create(model, profile));
     }
 

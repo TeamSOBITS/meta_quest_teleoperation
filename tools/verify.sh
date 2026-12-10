@@ -1,9 +1,11 @@
 #!/bin/bash
-# verify.sh [--sync] [--suite NAME ...] [--all] [--build] [--shots]
+# verify.sh [--sync] [--model] [--suite NAME ...] [--all] [--build] [--shots]
 #   Runs the Editor verification harnesses (UnityProject/Assets/Editor/Verify) headlessly on a scratch COPY of the project.
 #   --sync        rsync UnityProject/ -> $VERIFY_DIR and tools/models (minus src/) -> <copy-parent>/tools/models (excludes Library Temp Logs Builds UserSettings obj .utmp *.csproj *.slnx)
 #   --suite NAME  run one suite (repeatable); --all = the default list:
-#                 LayoutVerifier AddRobotTest SelectionShot FirstPersonVerify ExperimentsVerify ExperimentsVerify2 ExperimentsVerify3 ExperimentsVerify4 ProfileValidator SettingsVerify GuiAVerify GuiBVerify VlaStatusVerify
+#                 LayoutVerifier AddRobotTest SelectionShot FirstPersonVerify ExperimentsVerify ExperimentsVerify2 ExperimentsVerify3 ExperimentsVerify4 ProfileValidator SettingsVerify GuiAVerify GuiBVerify VlaStatusVerify HandTeleopVerify
+#   --model       UrdfModelBuilder for $VERIFY_ROBOT on the copy (inputs tools/models/<robot>), then the prefab and its
+#                 generated/ meshes are copied back to UnityProject/Assets/Robots/Models (run --sync first)
 #   --build       BuildApk.Build on the copy (-nographics -buildTarget Android); APK copied to UnityProject/Builds/
 #   --shots       SceneShots: baseline pictures (4 scene pictures + 3 HUD-only: hud_panels, hud_selection, hud_bar) + scene_stats.json in <copy-parent>/shots/baseline/
 # Env: VERIFY_ROBOT (SOBIT_HOME default, SOBIT_LIGHT: robot the FirstPersonVerify/ExperimentsVerify2-4/ModelShots suites and tools/sim helpers target; switch the sim with tools/sim.sh home|light), SCRATCH (work dir, default ~/.cache/teleop-verify), VERIFY_DIR (default $SCRATCH/verify/UnityProject), UNITY (editor binary),
@@ -15,18 +17,18 @@ SCRATCH=${SCRATCH:-$HOME/.cache/teleop-verify}
 VERIFY_DIR=${VERIFY_DIR:-$SCRATCH/verify/UnityProject}
 UNITY=${UNITY:-$HOME/Unity/Hub/Editor/6000.0.69f1/Editor/Unity}
 PARENT=$(dirname "$VERIFY_DIR")
-DEFAULT="LayoutVerifier AddRobotTest SelectionShot FirstPersonVerify ExperimentsVerify ExperimentsVerify2 ExperimentsVerify3 ExperimentsVerify4 ProfileValidator SettingsVerify GuiAVerify GuiBVerify VlaStatusVerify"
-sync=0; build=0; shots=0; suites=()
+DEFAULT="LayoutVerifier AddRobotTest SelectionShot FirstPersonVerify ExperimentsVerify ExperimentsVerify2 ExperimentsVerify3 ExperimentsVerify4 ProfileValidator SettingsVerify GuiAVerify GuiBVerify VlaStatusVerify HandTeleopVerify"
+sync=0; build=0; shots=0; model=0; suites=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --sync) sync=1;; --build) build=1;; --shots) shots=1;;
+    --sync) sync=1;; --build) build=1;; --shots) shots=1;; --model) model=1;;
     --all) suites+=($DEFAULT);;
     --suite) suites+=("$2"); shift;;
     -h|--help) sed -n 2,13p "$0"; exit 0;;
     *) echo "unknown option $1" >&2; exit 2;;
   esac; shift
 done
-if [ $sync = 0 ] && [ $build = 0 ] && [ $shots = 0 ] && [ ${#suites[@]} = 0 ]; then sed -n 2,13p "$0"; exit 2; fi
+if [ $sync = 0 ] && [ $model = 0 ] && [ $build = 0 ] && [ $shots = 0 ] && [ ${#suites[@]} = 0 ]; then sed -n 2,13p "$0"; exit 2; fi
 
 mkdir -p "$SCRATCH" "$PARENT/logs" "$PARENT/shots"
 exec 9>"$SCRATCH/verify.lock"
@@ -57,6 +59,18 @@ run_unity() {  # run_unity LOGNAME args...
   local name=$1; shift
   timeout 2400 "$UNITY" -batchmode -projectPath "$VERIFY_DIR" "$@" -logFile "$PARENT/logs/$name.log"
 }
+
+if [ $model = 1 ]; then
+  robot=${VERIFY_ROBOT:-SOBIT_HOME}; method=BuildSobitHome; [ "$robot" = SOBIT_LIGHT ] && method=BuildSobitLight
+  lower=$(echo "$robot" | tr 'A-Z' 'a-z')
+  echo "== UrdfModelBuilder.$method"
+  run_unity "Model_$robot" -nographics -executeMethod UrdfModelBuilder.$method; rc=$?
+  if [ $rc = 0 ]; then
+    src="$VERIFY_DIR/Assets/Robots/Models"; dst="$R/UnityProject/Assets/Robots/Models"
+    cp "$src/$robot.prefab" "$dst/" && rsync -a --delete "$src/$lower/generated/" "$dst/$lower/generated/" && cp "$src/$lower/generated.meta" "$dst/$lower/" 2>/dev/null
+    rows+=("$(printf '%-20s ok  -> %s' "Model $robot" "$dst/$robot.prefab")")
+  else rc_all=1; rows+=("$(printf '%-20s FAILED rc=%s (see %s)' "Model $robot" "$rc" "$PARENT/logs/Model_$robot.log")"); fi
+fi
 
 for s in "${suites[@]}"; do
   echo "== suite $s"
