@@ -1,6 +1,6 @@
 // Verify harness: data collection without a robot (YUBI (sim) profile, RobotProfile.collectControls). Offline: the
 // profile, the bar's Input / Record / Save / Discard buttons (no overlap) and the rules behind them. Live (VERIFY_LIVE=1,
-// sobits_teleop floating_collect.launch.py running): the Input button switches hand_retarget, Record / Save make an
+// sobits_teleop.launch.py robot_name:=yubi_floating record:=true running): the Input button switches hand_retarget, Record / Save make an
 // episode through quest_record_bridge, pictures in $VERIFY_SHOTS/collect.
 // Run: tools/verify.sh --suite CollectVerify
 using System;
@@ -165,7 +165,7 @@ public static class CollectVerify
         while (Application.isPlaying) yield return Wait(0.1);
     }
 
-    // Stereo (floating_collect stereo:=true): both eyes stream, the right image one baseline right of the left, each
+    // Stereo (yubi_floating in gz, stereo:=true): both eyes stream, the right image one baseline right of the left, each
     // eye sees its own (the shader's _HudEyeOverride stands in for the eye: the editor renders mono).
     static IEnumerator StereoChecks()
     {
@@ -384,7 +384,7 @@ public static class CollectVerify
     static void FeedTf(RobotModel model, TFMessageMsg msg)
         => typeof(RobotModel).GetMethod("OnTf", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(model, new object[] { msg });
 
-    // Needs floating_collect.launch.py (endpoint on 127.0.0.1, recorder, quest_record_bridge).
+    // Needs sobits_teleop.launch.py robot_name:=yubi_floating record:=true (endpoint on 127.0.0.1, recorder, quest_record_bridge).
     static IEnumerator LiveChecks(CollectControls collect, Button input, Button record, Button save)
     {
         var status = Object.FindFirstObjectByType<HandRetargetStatus>();
