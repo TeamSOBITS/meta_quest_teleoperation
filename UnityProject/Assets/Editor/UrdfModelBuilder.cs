@@ -47,9 +47,13 @@ public static class UrdfModelBuilder
     [MenuItem("Robots/Build SOBIT LIGHT model")]
     public static void BuildSobitLight() { Run("sobit_light"); }
 
-    // Floating YUBI grippers + head camera (yubi_floating_description, no robot): the YUBI (sim) collection profile.
+    // The floating rig (robot floating_ee, no robot body: free hands + head camera) of each end effector, from its hand
+    // package's <hand>_floating.urdf.xacro: the "End effector only" profiles.
     [MenuItem("Robots/Build YUBI floating model")]
     public static void BuildYubiFloating() { Run("yubi_floating"); }
+
+    [MenuItem("Robots/Build EN02-OP floating model")]
+    public static void BuildEn02OpFloating() { Run("en02_op_floating"); }
 
     static void Run(string name)
     {

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1927103ba94d4e0c87f6598558be81b6, type: 3}
   m_Name: YUBI_FLOATING
   m_EditorClassIdentifier: 
-  displayName: YUBI (sim)
+  displayName: End effector only (YUBI)
   picture: {fileID: 0}
-  robotNamespace: yubi_floating
+  robotNamespace: floating_ee
   sceneName: TeleopScene
   baseFrame: base_footprint
   odomSuffix: 
@@ -38,8 +38,6 @@ MonoBehaviour:
     firstPerson: 1
     cameraInfoSuffix: head_camera/color/camera_info
     mountFrame: head_camera_link
-    stereoRightSuffix: head_camera_right/color/image_raw/compressed
-    stereoBaselineM: 0.063
   - displayName: Left Hand Camera
     topicSuffix: hand_left_camera/color/image_raw/compressed
     raw: 0

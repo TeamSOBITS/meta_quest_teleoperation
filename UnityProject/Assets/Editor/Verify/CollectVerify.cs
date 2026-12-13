@@ -1,6 +1,6 @@
-// Verify harness: data collection without a robot (YUBI (sim) profile, RobotProfile.collectControls). Offline: the
+// Verify harness: data collection without a robot (End effector only (YUBI) profile, RobotProfile.collectControls). Offline: the
 // profile, the bar's Input / Record / Save / Discard buttons (no overlap) and the rules behind them. Live (VERIFY_LIVE=1,
-// sobits_teleop.launch.py robot_name:=yubi_floating record:=true running): the Input button switches hand_retarget, Record / Save make an
+// sobits_teleop.launch.py robot_name:=floating_ee record:=true running): the Input button switches hand_retarget, Record / Save make an
 // episode through quest_record_bridge, pictures in $VERIFY_SHOTS/collect.
 // Run: tools/verify.sh --suite CollectVerify
 using System;
@@ -25,7 +25,7 @@ using Object = UnityEngine.Object;
 public static class CollectVerify
 {
     static IEnumerator _run; static double _until; static int _fail, _pass;
-    const string Asset = "Assets/Robots/YUBI_FLOATING.asset";
+    const string Asset = "Assets/Robots/YUBI_FLOATING.asset", En02Asset = "Assets/Robots/EN02_OP_FLOATING.asset";
 
     static bool Live => Environment.GetEnvironmentVariable("VERIFY_LIVE") == "1";
 
@@ -67,8 +67,8 @@ public static class CollectVerify
         Check(CollectControls.RecordCommand(VlaStatusRule.Look.Idle) == "record" && CollectControls.RecordCommand(VlaStatusRule.Look.Hidden) == "record"
               && CollectControls.RecordCommand(VlaStatusRule.Look.Recording) == "pause" && CollectControls.RecordCommand(VlaStatusRule.Look.Paused) == "resume",
               "record button: record when stopped, pause while recording, resume while paused");
-        Check(TeleopConventions.IsOwnTopic("/yubi_floating/quest/teleop_input") && TeleopConventions.IsOwnTopic("/yubi_floating/quest/record")
-              && TeleopConventions.IsOwnTopic("/yubi_floating/quest/hand/left/joints") && !TeleopConventions.IsOwnTopic("/yubi_floating/joy"),
+        Check(TeleopConventions.IsOwnTopic("/floating_ee/quest/teleop_input") && TeleopConventions.IsOwnTopic("/floating_ee/quest/record")
+              && TeleopConventions.IsOwnTopic("/floating_ee/quest/hand/left/joints") && !TeleopConventions.IsOwnTopic("/floating_ee/joy"),
               "the app's own topics are not robot topics");
         var y = new HandRetargetStatus.Data { hand = "yubi", backend = "rules", mode = "default", input = "controller" };
         var h = new HandRetargetStatus.Data { hand = "yubi", backend = "rules", mode = "default", input = "hand" };
@@ -76,13 +76,18 @@ public static class CollectVerify
               $"HAND strip detail shows the input: '{HandStatusRule.Detail(y)}', '{HandStatusRule.Detail(h)}'");
 
         var p = AssetDatabase.LoadAssetAtPath<RobotProfile>(Asset);
-        Check(p != null && p.collectControls && p.robotNamespace == "yubi_floating" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
+        Check(p != null && p.collectControls && p.robotNamespace == "floating_ee" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
               && p.FirstPersonCamera != null && p.FirstPersonCamera.topicSuffix.StartsWith("head_camera/")
               && p.vlaStatusSuffixes.SequenceEqual(new[] { RosNames.CollectionStatus }),
-              $"YUBI (sim) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras, collect {p?.collectControls}");
+              $"End effector only (YUBI) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras, collect {p?.collectControls}");
         var scene = File.ReadAllText("Assets/Scenes/RobotSelectionScene.unity");
         string guid = AssetDatabase.AssetPathToGUID(Asset);
-        Check(scene.Contains(guid), "YUBI (sim) is on the robot selection screen");
+        Check(scene.Contains(guid), "End effector only (YUBI) is on the robot selection screen");
+        var en02 = AssetDatabase.LoadAssetAtPath<RobotProfile>(En02Asset);
+        Check(en02 != null && en02.collectControls && en02.robotNamespace == "floating_ee" && en02.HasModel
+              && en02.modelAtTrackingOrigin && en02.cameras.Length == 3
+              && scene.Contains(AssetDatabase.AssetPathToGUID(En02Asset)),
+              $"End effector only (EN02-OP) profile on the selection screen: ns {en02?.robotNamespace}, model {en02?.HasModel}");
     }
 
     static Button ButtonStarting(string text)
@@ -136,12 +141,12 @@ public static class CollectVerify
             yield break;
         }
         Check(save != null && !save.interactable && discard != null && !discard.interactable, "Save / Discard disabled with no episode");
-        Check(LayoutVerifier.Inspect("YUBI_FLOATING", "collect buttons"), "YUBI (sim): no overlap, inside +/-45 deg");
+        Check(LayoutVerifier.Inspect("YUBI_FLOATING", "collect buttons"), "End effector only (YUBI): no overlap, inside +/-45 deg");
         var collect = publisher.GetComponent<CollectControls>();
         Check(collect != null && Label(input) == "Input: Controller", $"default input: {Label(input)}");
         input?.onClick.Invoke();
         yield return Wait(0.2);
-        Check(collect.HandInput && Label(input) == "Input: Hand" && PlayerPrefs.GetString("CollectInput_yubi_floating") == "hand",
+        Check(collect.HandInput && Label(input) == "Input: Hand" && PlayerPrefs.GetString("CollectInput_floating_ee") == "hand",
               $"Input button -> {Label(input)} (kept per robot)");
         Shot("collect_bar_offline", 75f);
 
@@ -157,15 +162,18 @@ public static class CollectVerify
             if (cam != null) ShotFrom("collect_ee_firstperson_live", cam.position, cam.rotation, 90f);
                 var stamped = StampChecks();
             while (stamped.MoveNext()) yield return stamped.Current;
-            var stereo = StereoChecks();
-            while (stereo.MoveNext()) yield return stereo.Current;
+            if (!string.IsNullOrEmpty(profile.FirstPersonCamera?.stereoRightSuffix))   // no floating rig streams stereo yet
+            {
+                var stereo = StereoChecks();
+                while (stereo.MoveNext()) yield return stereo.Current;
+            }
         }
 
         EditorApplication.ExitPlaymode();
         while (Application.isPlaying) yield return Wait(0.1);
     }
 
-    // Stereo (yubi_floating in gz, stereo:=true): both eyes stream, the right image one baseline right of the left, each
+    // Stereo (a profile with stereoRightSuffix): both eyes stream, the right image one baseline right of the left, each
     // eye sees its own (the shader's _HudEyeOverride stands in for the eye: the editor renders mono).
     static IEnumerator StereoChecks()
     {
@@ -309,15 +317,13 @@ public static class CollectVerify
               "model root at the tracking origin (no recenter)");
         FeedTf(model, new TFMessageMsg(new[]
         {
-            Tf("base_footprint", "right_float_x_link", 0.4, 0, 0), Tf("right_float_x_link", "right_float_y_link", 0, -0.2, 0),
-            Tf("right_float_y_link", "right_float_z_link", 0, 0, 0.9),
-            Tf("base_footprint", "left_float_x_link", 0.4, 0, 0), Tf("left_float_x_link", "left_float_y_link", 0, 0.2, 0),
-            Tf("left_float_y_link", "left_float_z_link", 0, 0, 0.9),
+            Tf("base_footprint", "right_mount_link", 0.4, -0.2, 0.9),   // the drives' base_footprint -> root
+            Tf("base_footprint", "left_mount_link", 0.4, 0.2, 0.9),
         }));
         return model;
     }
 
-    // The operator's hand models see-through over the grippers: default half for YUBI (sim), the bar's steps, kept per
+    // The operator's hand models see-through over the grippers: default half for the End effector only profiles, the bar's steps, kept per
     // robot, the original hand material back at 0. Pictures: the left hand mesh (bind pose, no tracking in the editor)
     // placed on the left gripper at 25 / 50 / 100 %.
     static void HandModelChecks(RobotModel model)
@@ -337,7 +343,7 @@ public static class CollectVerify
         hud.SetHandOpacity(0.5f);   // both counts from a fresh scan: only the hand / controller models differ
         Check(original && hiddenOff - hud.HiddenVisualCount == fade.Meshes.Count,
               $"off: original hand material back and the models hidden with the bar ({hiddenOff} hidden; at 50 % {hud.HiddenVisualCount}, {fade.Meshes.Count} models kept)");
-        var z = model.Frame("left_float_z_link");
+        var z = model.Frame("left_mount_link");
         var eye = model.Root.TransformPoint(new Vector3(-0.1f, 1.3f, 0.02f));
         var visual = mesh.transform.parent;
         bool active = modality.leftHand.activeSelf;
@@ -367,7 +373,7 @@ public static class CollectVerify
     static void PoseChecks(RobotModel model)
     {
         if (model == null) return;
-        var z = model.Frame("right_float_z_link");
+        var z = model.Frame("right_mount_link");
         var want = model.Root.TransformPoint(new Vector3(0.2f, 0.9f, 0.4f));
         Check(z != null && Vector3.Distance(z.position, want) < 1e-3f, $"right gripper drawn at the commanded pose ({z?.position}, want {want})");
         var pips = Object.FindFirstObjectByType<HandCamPip>();
@@ -384,7 +390,7 @@ public static class CollectVerify
     static void FeedTf(RobotModel model, TFMessageMsg msg)
         => typeof(RobotModel).GetMethod("OnTf", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(model, new object[] { msg });
 
-    // Needs sobits_teleop.launch.py robot_name:=yubi_floating record:=true (endpoint on 127.0.0.1, recorder, quest_record_bridge).
+    // Needs sobits_teleop.launch.py robot_name:=floating_ee record:=true (endpoint on 127.0.0.1, recorder, quest_record_bridge).
     static IEnumerator LiveChecks(CollectControls collect, Button input, Button record, Button save)
     {
         var status = Object.FindFirstObjectByType<HandRetargetStatus>();

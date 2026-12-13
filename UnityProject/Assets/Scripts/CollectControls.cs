@@ -3,7 +3,7 @@ using Unity.Robotics.ROSTCPConnector;
 using UnityEngine;
 
 /// <summary>
-/// Data collection without a robot (RobotProfile.collectControls, sobits_teleop.launch.py robot_name:=yubi_floating):
+/// Data collection without a robot (RobotProfile.collectControls, sobits_teleop.launch.py robot_name:=floating_ee):
 /// publishes the teleoperation input ("controller" | "hand", on change and every <see cref="RepeatS"/> so a
 /// restarted hand_retarget picks it up) and the recorder commands of the bar's buttons, both std_msgs/String
 /// under the robot namespace (TeleopConventions.TeleopInputTopic / RecordCommandTopic). The input is kept per

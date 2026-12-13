@@ -1,0 +1,16 @@
+{
+  "_comment": "Triangle budget PER MESH FILE (each URDF instance of the file reuses it): the EN02-OP budgets of tools/models/sobit_home.",
+  "_default": 5000,
+  "_total_instanced_max": 120000,
+  "ext/en02_op_description/hand_base.stl": 5000,
+  "ext/en02_op_description/distal_pharanx.stl": 1500,
+  "ext/en02_op_description/distal_pharanx_m.stl": 1500,
+  "ext/en02_op_description/middle_pharanx.stl": 1500,
+  "ext/en02_op_description/middle_pharanx_m.stl": 1500,
+  "ext/en02_op_description/switching_gear.stl": 1500,
+  "ext/en02_op_description/switching_gear_m.stl": 1500,
+  "ext/en02_op_description/thumb_distal_pharanx.stl": 1500,
+  "ext/en02_op_description/thumb_middle_pharanx.stl": 1500,
+  "ext/en02_op_description/camera/cam_elp.stl": 2000,
+  "ext/en02_op_description/camera/hand_cam_base.stl": 2000
+}
