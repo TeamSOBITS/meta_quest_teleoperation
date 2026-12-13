@@ -169,6 +169,9 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     // head camera at the headset. No recenter and no anchoring (FirstPersonView): the only difference to a robot.
     public bool modelAtTrackingOrigin;
 
+    // Camera blocks per row in the blocks layout, in camera order (0: automatic, the column count with the largest blocks).
+    public int blockColumns;
+
     public bool HasModel => modelPrefab != null;
 
     // Camera of the first-person view: the one marked firstPerson, else the first head camera; null if none.

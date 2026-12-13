@@ -142,6 +142,13 @@ public static class CollectVerify
         }
         Check(save != null && !save.interactable && discard != null && !discard.interactable, "Save / Discard disabled with no episode");
         Check(LayoutVerifier.Inspect("YUBI_FLOATING", "collect buttons"), "End effector only (YUBI): no overlap, inside +/-45 deg");
+        {   // blockColumns 3: one row as on SOBIT HOME, left hand | head | right hand
+            var ps = Object.FindFirstObjectByType<ImageSubscriber>().Panels.Where(pp => pp.Visible).OrderBy(pp => pp.transform.localPosition.x).ToList();
+            float dy = ps.Count == 3 ? Mathf.Abs(ps[0].transform.localPosition.y - ps[2].transform.localPosition.y) : -1f;
+            string order = string.Join(" | ", ps.Select(pp => pp.Config.displayName));
+            Check(order == "Left Hand Camera | Head Camera | Right Hand Camera" && dy >= 0f && dy < 0.01f,
+                  $"blocks in one row, left to right: {order} (hand rows differ by {dy:F3} m)");
+        }
         var collect = publisher.GetComponent<CollectControls>();
         Check(collect != null && Label(input) == "Input: Controller", $"default input: {Label(input)}");
         input?.onClick.Invoke();

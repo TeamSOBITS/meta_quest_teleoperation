@@ -25,19 +25,6 @@ MonoBehaviour:
     left: left_controller_odom
     right: right_controller_odom
   cameras:
-  - displayName: Head Camera
-    topicSuffix: head_camera/color/image_raw/compressed
-    raw: 0
-    resolution: {x: 1280, y: 720}
-    maxFps: 30
-    scale: 1
-    flipVertical: 0
-    flipHorizontal: 0
-    role: 1
-    side: 0
-    firstPerson: 1
-    cameraInfoSuffix: head_camera/color/camera_info
-    mountFrame: head_camera_link
   - displayName: Left Hand Camera
     topicSuffix: hand_left_camera/color/image_raw/compressed
     raw: 0
@@ -51,6 +38,19 @@ MonoBehaviour:
     firstPerson: 0
     cameraInfoSuffix: hand_left_camera/color/camera_info
     mountFrame: hand_left_end_effector_link
+  - displayName: Head Camera
+    topicSuffix: head_camera/color/image_raw/compressed
+    raw: 0
+    resolution: {x: 1280, y: 720}
+    maxFps: 30
+    scale: 1.125
+    flipVertical: 0
+    flipHorizontal: 0
+    role: 1
+    side: 0
+    firstPerson: 1
+    cameraInfoSuffix: head_camera/color/camera_info
+    mountFrame: head_camera_link
   - displayName: Right Hand Camera
     topicSuffix: hand_right_camera/color/image_raw/compressed
     raw: 0
@@ -80,3 +80,4 @@ MonoBehaviour:
   defaultHfov: 1.92
   collectControls: 1
   modelAtTrackingOrigin: 1
+  blockColumns: 3

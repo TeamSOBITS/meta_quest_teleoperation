@@ -231,8 +231,10 @@ public class CameraLayout
     {
         float best = 0f, bestScore = 0f;
         bestCols = panels.Count;
+        int fixedCols = _owner.Profile != null ? _owner.Profile.blockColumns : 0;   // > 0: the profile's blocks per row
         for (int cols = panels.Count; cols >= 1; cols--)
         {
+            if (fixedCols > 0 && cols != Mathf.Min(fixedCols, panels.Count)) continue;
             // Binary search: block width and height only grow with size.
             float lo = 0.05f, hi = 4f;
             for (int it = 0; it < 20; it++)
