@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// World-stable head camera image (<see cref="RobotProfile.stampedImagePose"/>): each frame is put where the camera
+/// World-stable head camera image (every robot and end effector): each frame is put where the camera
 /// was when it took the frame (the camera frame's pose at the image's header stamp, from the /tf history), not where
 /// the camera is now. Turning the head then moves the view over a still image, as a window onto the scene, instead
 /// of the image swimming with the camera's lag. Frames whose stamp is outside the history fall back to the newest pose.
@@ -28,7 +28,7 @@ public partial class FirstPersonView
     double _pendingStamp = -1.0;
     bool _framePending;
 
-    bool Stamped => _profile != null && _profile.stampedImagePose && _camFrame != null;
+    bool Stamped => _profile != null && _camFrame != null;
     public int StampMatched { get; private set; }
     public int StampFallbacks { get; private set; }
     // Image stamp minus the newest camera pose stamp of the last frame (s): how old the frame was against /tf.

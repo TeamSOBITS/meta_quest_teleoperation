@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: End effector only (YUBI)
   picture: {fileID: 0}
-  robotNamespace: floating_ee
+  robotNamespace: yubi_floating
   sceneName: TeleopScene
   baseFrame: base_footprint
   odomSuffix: 
@@ -80,4 +80,3 @@ MonoBehaviour:
   defaultHfov: 1.92
   collectControls: 1
   modelAtTrackingOrigin: 1
-  stampedImagePose: 1

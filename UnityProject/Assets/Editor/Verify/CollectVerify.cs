@@ -1,6 +1,6 @@
 // Verify harness: data collection without a robot (End effector only (YUBI) profile, RobotProfile.collectControls). Offline: the
 // profile, the bar's Input / Record / Save / Discard buttons (no overlap) and the rules behind them. Live (VERIFY_LIVE=1,
-// sobits_teleop.launch.py robot_name:=floating_ee record:=true running): the Input button switches hand_retarget, Record / Save make an
+// sobits_teleop.launch.py robot_name:=yubi_floating record:=true running): the Input button switches hand_retarget, Record / Save make an
 // episode through quest_record_bridge, pictures in $VERIFY_SHOTS/collect.
 // Run: tools/verify.sh --suite CollectVerify
 using System;
@@ -67,8 +67,8 @@ public static class CollectVerify
         Check(CollectControls.RecordCommand(VlaStatusRule.Look.Idle) == "record" && CollectControls.RecordCommand(VlaStatusRule.Look.Hidden) == "record"
               && CollectControls.RecordCommand(VlaStatusRule.Look.Recording) == "pause" && CollectControls.RecordCommand(VlaStatusRule.Look.Paused) == "resume",
               "record button: record when stopped, pause while recording, resume while paused");
-        Check(TeleopConventions.IsOwnTopic("/floating_ee/quest/teleop_input") && TeleopConventions.IsOwnTopic("/floating_ee/quest/record")
-              && TeleopConventions.IsOwnTopic("/floating_ee/quest/hand/left/joints") && !TeleopConventions.IsOwnTopic("/floating_ee/joy"),
+        Check(TeleopConventions.IsOwnTopic("/yubi_floating/quest/teleop_input") && TeleopConventions.IsOwnTopic("/yubi_floating/quest/record")
+              && TeleopConventions.IsOwnTopic("/yubi_floating/quest/hand/left/joints") && !TeleopConventions.IsOwnTopic("/yubi_floating/joy"),
               "the app's own topics are not robot topics");
         var y = new HandRetargetStatus.Data { hand = "yubi", backend = "rules", mode = "default", input = "controller" };
         var h = new HandRetargetStatus.Data { hand = "yubi", backend = "rules", mode = "default", input = "hand" };
@@ -76,7 +76,7 @@ public static class CollectVerify
               $"HAND strip detail shows the input: '{HandStatusRule.Detail(y)}', '{HandStatusRule.Detail(h)}'");
 
         var p = AssetDatabase.LoadAssetAtPath<RobotProfile>(Asset);
-        Check(p != null && p.collectControls && p.robotNamespace == "floating_ee" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
+        Check(p != null && p.collectControls && p.robotNamespace == "yubi_floating" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
               && p.FirstPersonCamera != null && p.FirstPersonCamera.topicSuffix.StartsWith("head_camera/")
               && p.vlaStatusSuffixes.SequenceEqual(new[] { RosNames.CollectionStatus }),
               $"End effector only (YUBI) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras, collect {p?.collectControls}");
@@ -84,7 +84,7 @@ public static class CollectVerify
         string guid = AssetDatabase.AssetPathToGUID(Asset);
         Check(scene.Contains(guid), "End effector only (YUBI) is on the robot selection screen");
         var en02 = AssetDatabase.LoadAssetAtPath<RobotProfile>(En02Asset);
-        Check(en02 != null && en02.collectControls && en02.robotNamespace == "floating_ee" && en02.HasModel
+        Check(en02 != null && en02.collectControls && en02.robotNamespace == "en02_op_floating" && en02.HasModel
               && en02.modelAtTrackingOrigin && en02.cameras.Length == 3
               && scene.Contains(AssetDatabase.AssetPathToGUID(En02Asset)),
               $"End effector only (EN02-OP) profile on the selection screen: ns {en02?.robotNamespace}, model {en02?.HasModel}");
@@ -146,7 +146,7 @@ public static class CollectVerify
         Check(collect != null && Label(input) == "Input: Controller", $"default input: {Label(input)}");
         input?.onClick.Invoke();
         yield return Wait(0.2);
-        Check(collect.HandInput && Label(input) == "Input: Hand" && PlayerPrefs.GetString("CollectInput_floating_ee") == "hand",
+        Check(collect.HandInput && Label(input) == "Input: Hand" && PlayerPrefs.GetString("CollectInput_yubi_floating") == "hand",
               $"Input button -> {Label(input)} (kept per robot)");
         Shot("collect_bar_offline", 75f);
 
@@ -390,7 +390,7 @@ public static class CollectVerify
     static void FeedTf(RobotModel model, TFMessageMsg msg)
         => typeof(RobotModel).GetMethod("OnTf", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(model, new object[] { msg });
 
-    // Needs sobits_teleop.launch.py robot_name:=floating_ee record:=true (endpoint on 127.0.0.1, recorder, quest_record_bridge).
+    // Needs sobits_teleop.launch.py robot_name:=yubi_floating record:=true (endpoint on 127.0.0.1, recorder, quest_record_bridge).
     static IEnumerator LiveChecks(CollectControls collect, Button input, Button record, Button save)
     {
         var status = Object.FindFirstObjectByType<HandRetargetStatus>();

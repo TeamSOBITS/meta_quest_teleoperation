@@ -108,6 +108,7 @@ public static class SettingsVerify
         PlayerPrefs.SetString("RosIPAddress", "127.0.0.2");
         PlayerPrefs.SetInt($"PanelVisible/{robot}/{cam}", 0);
         PlayerPrefs.SetString($"CameraLabel/{robot}/{cam}", "Front Eye");
+        PlayerPrefs.SetString($"CameraLayout/{robot}", "blocks");   // first person (the default) hides every block
         PlayerPrefs.Save();
         { var e = EnterTeleop(); while (e.MoveNext()) yield return e.Current; }
         images = Object.FindFirstObjectByType<ImageSubscriber>();

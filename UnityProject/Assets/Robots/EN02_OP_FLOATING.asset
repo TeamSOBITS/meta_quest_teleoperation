@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: End effector only (EN02-OP)
   picture: {fileID: 0}
-  robotNamespace: floating_ee
+  robotNamespace: en02_op_floating
   sceneName: TeleopScene
   baseFrame: base_footprint
   odomSuffix: 
@@ -80,4 +80,3 @@ MonoBehaviour:
   defaultHfov: 1.92
   collectControls: 1
   modelAtTrackingOrigin: 1
-  stampedImagePose: 1

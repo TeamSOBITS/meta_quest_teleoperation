@@ -165,10 +165,11 @@ public static class ExperimentsVerify4
         { var h = Sh("home.sh", ""); var w = WaitExit(h, 90); while (w.MoveNext()) yield return w.Current; }
         { var a = Sh("pub.sh", "armhome"); var b = Sh("pub.sh", "head 0.0 0.0"); var w = WaitExit(a); while (w.MoveNext()) yield return w.Current; w = WaitExit(b); while (w.MoveNext()) yield return w.Current; }
 
-        // =============== Session 1: clean prefs (model off, blocks layout, compressed) ===============
+        // =============== Session 1: clean prefs + saved model off / blocks layout (compressed) ===============
         Log("===== round 3, session 1: controls, rename, sides, badges, strip");
         PlayerPrefs.DeleteAll();
         PlayerPrefs.SetString("RosIPAddress", "127.0.0.1");
+        { var rs = Settings.For(profile); rs.ModelOn = false; rs.Layout = "blocks"; }   // defaults are model on + first person
         PlayerPrefs.Save();
         var e = EnterTeleop(profile); while (e.MoveNext()) yield return e.Current;
         Check(Object.FindObjectsByType<ROSConnection>(FindObjectsSortMode.None).Length == 1, "exactly one ROSConnection");
@@ -198,8 +199,8 @@ public static class ExperimentsVerify4
             // model off
             Check(!_hud.RobotModelOn && AllBlocksVisible() && Object.FindObjectsByType<RobotModel>(FindObjectsSortMode.None).Length == 0,
                   $"{tag}: model off -> {_images.Panels.Count(p => p.gameObject.activeSelf)}/{_images.Panels.Count} blocks visible, no RobotModel");
-            Check(!blocksBtn.interactable && !fpBtn.interactable && !modelToggle.isOn && modelToggle.interactable,
-                  $"{tag}: layout buttons not interactable ({blocksBtn.interactable}/{fpBtn.interactable}), model toggle off + interactable");
+            Check(blocksBtn.interactable && fpBtn.interactable && !modelToggle.isOn && modelToggle.interactable,
+                  $"{tag}: layout buttons interactable ({blocksBtn.interactable}/{fpBtn.interactable}), model toggle off + interactable");
             // model on (blocks layout)
             if (ui) modelToggle.isOn = true; else _hud.SetRobotModel(true);
             yield return Frames(3);
@@ -251,18 +252,31 @@ public static class ExperimentsVerify4
             Check(!_hud.RobotModelOn && Object.FindObjectsByType<RobotModel>(FindObjectsSortMode.None).Length == 0 && Find<FirstPersonView>() == null
                   && Find<ArmTargets>() == null && Find<BaseVelocity>() == null && Find<HandCamPip>() == null && AllBlocksVisible(),
                   $"{tag}: model off -> model + overlays gone, blocks visible");
-            Check(ModelPref() == 0 && !modelToggle.isOn && !blocksBtn.interactable && Selected(blocksBtn),
-                  $"{tag}: pref RobotModel = 0, toggle off, buttons greyed with Blocks shown selected");
+            Check(ModelPref() == 0 && !modelToggle.isOn && blocksBtn.interactable && Selected(blocksBtn),
+                  $"{tag}: pref RobotModel = 0, toggle off, buttons interactable with Blocks selected");
         }
         Check(ExceptionCount == exc0, $"1: three model/layout cycles without exceptions ({ExceptionCount - exc0})");
-        {   // layout chosen while the model is off is remembered and applied when it comes on
+        {   // first person with the model off: the view follows the model's frames, its meshes hidden
             _hud.SetCameraLayout("firstperson");
-            yield return Frames(2);
-            Check(!_hud.FirstPerson && AllBlocksVisible() && LayoutPref() == "firstperson" && !fpBtn.interactable,
-                  "1: layout set with the model off -> remembered (pref firstperson), nothing changes yet");
+            yield return Frames(3);
+            var m = Find<FirstPersonView>()?.Model;
+            Check(_hud.FirstPerson && AllBlocksInactive() && LayoutPref() == "firstperson" && Find<HandCamPip>() != null && m != null && !m.MeshesShown,
+                  $"1: first person with the model off -> image + hand cards, model meshes hidden ({m?.MeshesShown})");
             _hud.SetRobotModel(true);
             yield return Frames(3);
-            Check(_hud.FirstPerson && AllBlocksInactive() && Find<HandCamPip>() != null, "1: model on -> straight into the first-person layout");
+            m = Find<FirstPersonView>()?.Model;
+            Check(_hud.FirstPerson && AllBlocksInactive() && m != null && m.MeshesShown, "1: model on -> meshes shown, still first person");
+            // model opacity: bar button cycles 25-100 %, kept per robot
+            var opBtn = Bar.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name.StartsWith("Button Robot:"));
+            Check(opBtn != null && opBtn.interactable && _hud.ModelOpacity == 1f, $"1: bar has the model opacity button ({opBtn?.name}), 100 % by default");
+            _hud.SetModelOpacity(0.5f);
+            yield return Frames(2);
+            var label = opBtn != null ? opBtn.GetComponentInChildren<TMPro.TextMeshProUGUI>(true)?.text : null;
+            Check(m.Opacity == 0.5f && Settings.For(Prof).ModelOpacity == 0.5f && label == ModelOpacity.Label(0.5f),
+                  $"1: opacity 50 % -> model {m.Opacity}, pref {Settings.For(Prof).ModelOpacity}, label '{label}'");
+            _hud.SetModelOpacity(1f);
+            yield return Frames(2);
+            Check(m.Opacity == 1f, "1: opacity back to 100 %");
         }
 
         // ---- 6. strip / RTT (first-person layout now, bar hidden)
@@ -418,7 +432,7 @@ public static class ExperimentsVerify4
         PlayerPrefs.Save();
         e = EnterTeleop(profile); while (e.MoveNext()) yield return e.Current;
         yield return Frames(3);
-        Check(!_hud.RobotModelOn && ModelPref() == -1, "migration: old 'blocks' -> model off, nothing saved");
+        Check(_hud.RobotModelOn && _hud.FirstPerson && ModelPref() == -1, "migration: old 'blocks' -> nothing saved, the defaults (model on, first person)");
         e = ExitPlay(); while (e.MoveNext()) yield return e.Current;
 
         // =============== Session 3: raw images, then the Compressed toggle reopens the robot ===============
@@ -426,6 +440,7 @@ public static class ExperimentsVerify4
         PlayerPrefs.DeleteAll();
         PlayerPrefs.SetString("RosIPAddress", "127.0.0.1");
         PlayerPrefs.SetInt("Images/Compressed", 0);
+        { var rs = Settings.For(profile); rs.ModelOn = false; rs.Layout = "blocks"; }   // raw frames on the blocks first
         PlayerPrefs.Save();
         e = EnterTeleop(profile); while (e.MoveNext()) yield return e.Current;
         head = FirstPersonView.Head;

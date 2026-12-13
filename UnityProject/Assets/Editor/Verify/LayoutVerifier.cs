@@ -60,6 +60,7 @@ public static class LayoutVerifier
             var profile = AssetDatabase.LoadAssetAtPath<RobotProfile>($"Assets/Robots/{robot}.asset");
             EditorSceneManager.OpenScene("Assets/Scenes/TeleopScene.unity");
             RobotProfile.Selected = profile;
+            FirstPersonView.ViewModeOverride = FirstPersonView.LayoutBlocks;   // the bar checks below need the blocks layout (first person hides the bar)
             EditorApplication.EnterPlaymode();
             while (!Application.isPlaying) yield return Seconds(0.1);
             yield return Frames(3);

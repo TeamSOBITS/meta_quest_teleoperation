@@ -9,11 +9,11 @@ Hand shapes come from sobits_teleop's synthetic_hand (grip cycles 0..1). Poses a
 and converted with the ROS-TCP-Connector FLU formulas, as the app does. Run inside the ROS container:
   python3 tools/fake_quest_app.py --ns sobit_home --hands right --seconds 20 [--untracked 8:11] [--switch-ns 14:sobit_light]
   [--arm-enable --reach 0.1]   arm tracking (sobits_teleop arm_from_hand:=true), enable axis held
-  [--controllers] [--look] [--input 5:hand] [--press 3:4,20:4,22:5]   floating collection (floating_ee):
+  [--controllers] [--look] [--input 5:hand] [--press 3:4,20:4,22:5]   floating collection (<hand>_floating):
   controllers move like the wrists and their triggers follow the grip cycle, the head looks left/right,
   /<ns>/quest/teleop_input is switched at T, Joy button IDX is held for 0.3 s at T (recorder: 4 record, 5 save).
   [--palms in|down]   tracked hands with the palms facing each other (default, thumbs up) or down.
-  [--walk]   walking (floating_ee, gz world table_top.sdf): stand 1 m behind the table, walk 0.75 m to it, then circle it
+  [--walk]   walking (<hand>_floating, gz world table_top.sdf): stand 1 m behind the table, walk 0.75 m to it, then circle it
   once (radius 1 m, 30 s) facing it, hands in front of the body; the head yaws through a full turn.
 """
 import argparse

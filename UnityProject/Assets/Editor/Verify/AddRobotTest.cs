@@ -91,7 +91,7 @@ public static class AddRobotTest
         var screen = GameObject.Find("Robot Selection Screen");
         var add = screen.GetComponentsInChildren<UnityEngine.UI.Button>().FirstOrDefault(b => b.name == "Card Add robot");
         Check(add != null, "selection has an Add robot card");
-        add.onClick.Invoke();          // Editor: no system keyboard -> name falls back to "Robot 4" (built-in robots + 1)
+        add.onClick.Invoke();          // Editor: no system keyboard -> name falls back to "Robot 5" (4 built-in robots + 1)
         yield return Wait(3.0);
 
         var images = Object.FindFirstObjectByType<ImageSubscriber>();
@@ -117,11 +117,11 @@ public static class AddRobotTest
 
         Object.FindFirstObjectByType<TeleopHud>().SaveSetup();
         yield return Wait(3.0);
-        var file = Path.Combine(Application.persistentDataPath, "robots", "custom_robot_4.json");
-        Check(File.Exists(file), "Save robot writes robots/custom_robot_4.json");
+        var file = Path.Combine(Application.persistentDataPath, "robots", "custom_robot_5.json");
+        Check(File.Exists(file), "Save robot writes robots/custom_robot_5.json");
         Debug.Log("[Verify]     saved: " + (File.Exists(file) ? File.ReadAllText(file).Replace("\n", " ") : "-"));
         {   // v2 schema: the new robot carries the sobits_teleop frame names; an old file without them loads with empty values.
-            var saved = RobotLibrary.LoadAll().FirstOrDefault(r => r.name == "custom_robot_4");
+            var saved = RobotLibrary.LoadAll().FirstOrDefault(r => r.name == "custom_robot_5");
             Check(saved != null && saved.baseFrame == TeleopConventions.BaseFrame && saved.controllerFrames.hmd == TeleopConventions.Hmd
                   && saved.controllerFrames.left == TeleopConventions.LeftController && saved.controllerFrames.right == TeleopConventions.RightController,
                   $"saved JSON carries baseFrame '{saved?.baseFrame}' and controllerFrames '{saved?.controllerFrames.hmd}'");
@@ -134,12 +134,12 @@ public static class AddRobotTest
                   "old JSON (no v2 keys) loads with empty model fields");
         }
         screen = GameObject.Find("Robot Selection Screen");
-        var card = screen.GetComponentsInChildren<UnityEngine.UI.Button>().FirstOrDefault(b => b.name == "Card Robot 4");
+        var card = screen.GetComponentsInChildren<UnityEngine.UI.Button>().FirstOrDefault(b => b.name == "Card Robot 5");
         Check(card != null, "selection shows the new robot's card");
         var texts = card.GetComponentsInChildren<TMPro.TextMeshProUGUI>().Select(t => t.text).ToList();
-        Check(texts.Contains("R4") && texts.Contains("/sobit_light  ·  4 cameras"), $"new card shows initials and details ({string.Join(" | ", texts)})");
+        Check(texts.Contains("R5") && texts.Contains("/sobit_light  ·  4 cameras"), $"new card shows initials and details ({string.Join(" | ", texts)})");
         Check(card.GetComponentsInChildren<Transform>().Any(t => t.name == "Last used"), "new robot is tagged Last used");
-        Check(RobotLibrary.LoadAll().FirstOrDefault(r => r.name == "custom_robot_4") is RobotProfile r3 && !Settings.For(r3).Camera(r3.cameras.First(c => c.displayName == "Back Camera")).Visible, "hidden camera choice kept for the new robot");
+        Check(RobotLibrary.LoadAll().FirstOrDefault(r => r.name == "custom_robot_5") is RobotProfile r3 && !Settings.For(r3).Camera(r3.cameras.First(c => c.displayName == "Back Camera")).Visible, "hidden camera choice kept for the new robot");
         Shot(Path.Combine(shot, "AddRobot_selection.png"));
 
         // Open it again: 4 blocks, back camera still hidden, not in setup mode.
@@ -154,7 +154,7 @@ public static class AddRobotTest
 
         // Remove needs two presses.
         screen = GameObject.Find("Robot Selection Screen");
-        card = screen.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name == "Card Robot 4");
+        card = screen.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name == "Card Robot 5");
         var remove = card.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name.Contains("Remove"));
         remove.onClick.Invoke();
         yield return Wait(0.5);
@@ -162,7 +162,7 @@ public static class AddRobotTest
         remove.onClick.Invoke();
         yield return Wait(1.0);
         screen = GameObject.Find("Robot Selection Screen");
-        Check(!File.Exists(file) && !screen.GetComponentsInChildren<UnityEngine.UI.Button>().Any(b => b.name == "Card Robot 4"),
+        Check(!File.Exists(file) && !screen.GetComponentsInChildren<UnityEngine.UI.Button>().Any(b => b.name == "Card Robot 5"),
               "second Remove press deletes the robot and its card");
 
         // --- Typing display and Joy-only namespace rule ---

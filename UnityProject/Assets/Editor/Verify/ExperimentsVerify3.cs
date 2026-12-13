@@ -113,6 +113,7 @@ public static class ExperimentsVerify3
         PlayerPrefs.DeleteAll();
         PlayerPrefs.SetString("RosIPAddress", "127.0.0.1");
         PlayerPrefs.SetInt($"RobotModel/{RobotSpec.Current.Asset}", 1); PlayerPrefs.SetString($"CameraLayout/{RobotSpec.Current.Asset}", "firstperson");
+        PlayerPrefs.SetFloat($"v2/robot/{RobotSpec.Current.Asset}/HandOpacity", 0f);   // Hands: off (default 50 %): section 5 checks every visual hidden
         PlayerPrefs.Save();
 
         var profile = AssetDatabase.LoadAssetAtPath<RobotProfile>(RobotSpec.Current.ProfilePath);
@@ -241,7 +242,7 @@ public static class ExperimentsVerify3
         // leave first person -> visuals re-enabled
         {
             var rends = roots.SelectMany(r => r.GetComponentsInChildren<Renderer>(true)).ToList();
-            hud.SetRobotModel(false);
+            hud.SetCameraLayout("blocks"); hud.SetRobotModel(false);   // leave first person: the model toggle alone only hides the meshes
             yield return Frames(3);
             barT = Field<Transform>(hud, "_bar");
             Check(!hud.ControllerVisualsHidden && hud.HiddenVisualCount == 0 && rends.Count(r => r.enabled) > 0,
@@ -307,14 +308,14 @@ public static class ExperimentsVerify3
 
         // ================= 5 again: enter first person from blocks mode =================
         {
-            hud.SetRobotModel(true);   // the remembered layout (firstperson) comes back
+            hud.SetRobotModel(true); hud.SetCameraLayout("firstperson");
             yield return Seconds(1.0);
             barT = Field<Transform>(hud, "_bar");
             var rends = roots.SelectMany(r => r.GetComponentsInChildren<Renderer>(true)).ToList();
             Check(!barT.gameObject.activeSelf && hud.ControllerVisualsHidden && hud.HiddenVisualCount > 0 && rends.All(r => !r.enabled),
                   $"5: blocks -> first person: bar hidden, visuals hidden ({hud.HiddenVisualCount}), renderers off {rends.Count(r => !r.enabled)}/{rends.Count}");
             Check(hud.Strip != null && hud.Strip.HasModel && hud.Strip.gameObject.activeSelf, "4: blocks -> first person: strip rebuilt with the model, active");
-            hud.SetRobotModel(false);
+            hud.SetCameraLayout("blocks"); hud.SetRobotModel(false);   // leave first person: the model toggle alone only hides the meshes
             yield return Frames(3);
             Check(!hud.ControllerVisualsHidden && rends.Count(r => r.enabled) > 0 && hud.Strip != null && !hud.Strip.HasModel, $"5: and back: visuals shown, blocks-mode strip again");
         }

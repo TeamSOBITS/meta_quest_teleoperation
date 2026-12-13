@@ -37,7 +37,7 @@ public partial class HudBar : MonoBehaviour
     const float HeaderHeightMm = 220f, RowHeightMm = 150f, DividerMm = 4f, EditInsetMm = 30f;
     const float JoyColumnMm = 2000f, ButtonColumnMm = 560f, PillWidthMm = 640f, LayoutLabelMm = 640f;
     const float JoyOutlineAlpha = 0.6f, SelectedSegmentAlpha = 0.25f, SaveTint = 0.55f;
-    const int CameraColumns = 2, LeftColumnRows = 4;
+    const int CameraColumns = 2, LeftColumnRows = 5;
     // Space between the lowest camera block and the bar (metres). Blocks are turned to face
     // the eye, which brings their lower outer corners slightly down in view; this gap absorbs it.
     const float GapBelowCamerasM = 0.17f;
@@ -61,7 +61,7 @@ public partial class HudBar : MonoBehaviour
     QuestControllerPublisher _publisher;
     TeleopHud _hud;
     Toggle _modelToggle;
-    Button _blocksButton, _firstPersonButton, _recenter, _handsButton;
+    Button _blocksButton, _firstPersonButton, _recenter, _handsButton, _modelOpacityButton;
     TextMeshProUGUI _fpHint;
     TextMeshProUGUI _ip, _pillText, _joyText;
     Image _pill, _joyChip, _outline;
@@ -76,8 +76,8 @@ public partial class HudBar : MonoBehaviour
     {
         // Button column: Reset layout + Back, or in setup mode Reset layout + Save robot + Cancel.
         int buttonRows = images.InSetup ? 3 : 2;
-        // The left column holds two toggles per row (Control robot, Lazy follow, Passthrough, Compressed
-        // images, Robot model) and the Camera layout row.
+        // The left column: Control robot, Lazy follow, Passthrough, Compressed images, Robot model and its
+        // opacity two per row, the Camera layout row and the Hands opacity.
         // Added robots get "Find cameras" and "Joy namespace" buttons in the next free slots of
         // the camera toggles.
         int cameraSlots = CameraSlots(images);
@@ -208,8 +208,8 @@ public partial class HudBar : MonoBehaviour
         return top + DividerMm + GapMm;
     }
 
-    // Left column: two toggles per row (Control robot, Lazy follow, Passthrough, Compressed, Robot model) and the
-    // Camera layout row.
+    // Left column: two controls per row (Control robot, Lazy follow, Passthrough, Compressed, Robot model, Robot
+    // opacity), the Camera layout row and Hands.
     void BuildControls(RectTransform root, Cursor at, ImageSubscriber images, TeleopHud hud)
     {
         float body = HudTheme.BodyFontBase * HudUi.MmPerMetre;
@@ -243,16 +243,20 @@ public partial class HudBar : MonoBehaviour
         compressed.interactable = !images.InSetup;   // reopening would drop the robot being set up
         HudUi.Place((RectTransform)compressed.transform, at.RightX, at.Row(1), at.Half, RowHeightMm);
 
-        // Robot model: needs the robot's 3D model; without one the toggle is greyed out.
+        // Robot model meshes on / off and their opacity: need the robot's 3D model; without one they are greyed out.
         _modelToggle = HudUi.Toggle(root, "Robot model", body, hud.RobotModelOn, on => hud.SetRobotModel(on));
         _modelToggle.interactable = images.Profile.HasModel && !images.InSetup;
         HudUi.Place((RectTransform)_modelToggle.transform, PaddingMm, at.Row(2), at.Half, RowHeightMm);
+        _modelOpacityButton = HudUi.Button(root, ModelOpacity.Label(hud.ModelOpacity), body,
+                                           () => hud.SetModelOpacity(ModelOpacity.Next(hud.ModelOpacity)));
+        _modelOpacityButton.interactable = images.Profile.HasModel && hud.RobotModelOn;
+        HudUi.Place((RectTransform)_modelOpacityButton.transform, at.RightX, at.Row(2), at.Half, RowHeightMm);
         _handsButton = HudUi.Button(root, HandModelFade.Label(hud.HandOpacity), body,
                                     () => hud.SetHandOpacity(HandModelFade.Next(hud.HandOpacity)));
         _handsButton.interactable = images.Profile.HasModel;
-        HudUi.Place((RectTransform)_handsButton.transform, at.RightX, at.Row(2), at.Half, RowHeightMm);
+        HudUi.Place((RectTransform)_handsButton.transform, PaddingMm, at.Row(4), at.Half, RowHeightMm);
 
-        // Camera layout: segmented Blocks | First person, only usable while the model is on.
+        // Camera layout: segmented Blocks | First person, for robots with a model.
         float segFont = body * 0.9f, segW = (JoyColumnMm - LayoutLabelMm - 2f * GapMm) / 2f;
         var layoutLabel = HudUi.Label(root, "Camera layout", "Camera layout", body, TextAlignmentOptions.Left);
         layoutLabel.textWrappingMode = TextWrappingModes.NoWrap;
@@ -264,17 +268,23 @@ public partial class HudBar : MonoBehaviour
     }
 
     // The model or the layout changed (or a toggle press was refused): follow it. The layout buttons
-    // work with the model on only (off: Blocks shown as selected, greyed); Recenter needs the model;
-    // the hint is about the first-person layout.
+    // need a robot model (without one: Blocks shown as selected, greyed); Recenter needs the model shown or
+    // first person; the opacity needs the meshes shown; the hint is about the first-person layout.
     void SyncView()
     {
         if (_hud == null) return;
+        bool hasModel = _images != null && _images.Profile.HasModel;
         bool model = _hud.RobotModelOn;
-        string layout = model ? _hud.CameraLayout : FirstPersonView.LayoutBlocks;
+        string layout = hasModel ? _hud.CameraLayout : FirstPersonView.LayoutBlocks;
         if (_modelToggle != null) _modelToggle.SetIsOnWithoutNotify(model);
-        Segment(_blocksButton, layout == FirstPersonView.LayoutBlocks, model);
-        Segment(_firstPersonButton, layout == FirstPersonView.LayoutFirstPerson, model);
-        if (_recenter != null) _recenter.gameObject.SetActive(model);
+        Segment(_blocksButton, layout == FirstPersonView.LayoutBlocks, hasModel);
+        Segment(_firstPersonButton, layout == FirstPersonView.LayoutFirstPerson, hasModel);
+        if (_recenter != null) _recenter.gameObject.SetActive(model || _hud.FirstPerson);
+        if (_modelOpacityButton != null)
+        {
+            _modelOpacityButton.interactable = model;
+            _modelOpacityButton.GetComponentInChildren<TextMeshProUGUI>().text = ModelOpacity.Label(_hud.ModelOpacity);
+        }
         if (_fpHint != null) _fpHint.gameObject.SetActive(_hud.FirstPerson);
         if (_handsButton != null)
         {

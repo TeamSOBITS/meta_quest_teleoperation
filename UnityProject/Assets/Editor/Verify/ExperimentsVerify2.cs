@@ -432,6 +432,11 @@ public static class ExperimentsVerify2
         yield return Seconds(1.5);
         Log($"    yaw restored: model root yaw {model.Root.eulerAngles.y:F1}");
 
+        {
+            var cf = Field<Transform>(fpv, "_camFrame"); var cv = Field<RectTransform>(fpv, "_canvasRt");
+            Vector3 rel = cf.InverseTransformPoint(cv.position);
+            Log($"    10: quad vs camera frame rel {rel.x:F3},{rel.y:F3},{rel.z:F3}, {Quaternion.Angle(cv.rotation, cf.rotation):F2} deg, matched {fpv.StampMatched}, fallbacks {fpv.StampFallbacks}, lag {fpv.LastStampLagS:F3} s, head-cam {Vector3.Distance(head.position, cf.position):F3} m");
+        }
         // ================= 10. lowered bar (always 0.7 scale), shown by the menu toggle =================
         var barT = Field<Transform>(hud, "_bar");
         var hudBar = barT.GetComponent<HudBar>();
@@ -528,11 +533,11 @@ public static class ExperimentsVerify2
         // ================= 8. head lock =================
         var canvas = Field<RectTransform>(fpv, "_canvasRt");
         var camFrame = Field<Transform>(fpv, "_camFrame");
-        Check(canvas.name == "FPV Image" && canvas.parent == camFrame, $"8: '{canvas.name}' under the camera frame '{camFrame?.name}'");
+        Check(canvas.name == "FPV Image" && canvas.parent == fpv.Model.Root, $"8: '{canvas.name}' in the model's space (stamped image, camera frame '{camFrame?.name}')");
         // round 3: "headlock" removed -> its checks dropped
 
         // ================= 10. leave first person =================
-        hud.SetRobotModel(false);
+        hud.SetCameraLayout("blocks"); hud.SetRobotModel(false);   // leave first person: the model toggle alone only hides the meshes
         yield return Frames(3);
         Check(!hud.BarLowered && Vector3.Distance(barT.localPosition, normalPos) < 1e-4f && Vector3.Distance(barT.localScale, builtScale) < 1e-6f && barT.gameObject.activeSelf,
               $"10: blocks mode -> bar at its built pose {V(barT.localPosition)}, scale {barT.localScale.x * 1000f:F3}/1000 (0.7)");

@@ -51,7 +51,7 @@ public static class SelectionShot
         Check(cards.Count == 4, $"four robot cards plus Add robot ({string.Join(", ", cards.Select(c => c.name))})");
         var texts = root.GetComponentsInChildren<TMPro.TextMeshProUGUI>().Select(t => t.text).ToList();
         Check(texts.Contains("/sobit_home  ·  3 cameras") && texts.Contains("/sobit_light  ·  4 cameras")
-              && texts.Contains("/floating_ee  ·  3 cameras"), "cards show namespace and camera count");
+              && texts.Contains("/yubi_floating  ·  3 cameras") && texts.Contains("/en02_op_floating  ·  3 cameras"), "cards show namespace and camera count");
         Check(texts.Contains("127.0.0.2"), "IP row shows the saved IP");
         Check(!texts.Any(t => t.Contains("reachable")), "no ping pill on the IP row (UnityEngine.Ping does not work on Quest)");
 

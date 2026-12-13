@@ -343,7 +343,7 @@ public static class ExperimentsVerify
 
         // ---- blocks mode
         var dropsBefore = images.Panels.Select((_, i) => images.DroppedFrames(i)).ToArray();
-        hud.SetRobotModel(false);
+        hud.SetCameraLayout("blocks"); hud.SetRobotModel(false);   // leave first person: the model toggle alone only hides the meshes
         yield return Frames(3);
         var counts = new int[images.Panels.Count];
         Action<int, Texture2D> count = (i, _) => { if (i < counts.Length) counts[i]++; };

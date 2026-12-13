@@ -592,7 +592,12 @@ MonoBehaviour:
         var view = Field<UnityEngine.UI.RawImage>(fpv, "_view");
         Check(view.texture != null && view.color == Color.white, $"quad shows a texture ({view.texture?.width}x{view.texture?.height})");
         var canvasRt = Field<RectTransform>(fpv, "_canvasRt");
-        Check(canvasRt.parent == camFrame && (canvasRt.localPosition - new Vector3(0, 0, 1.5f)).magnitude < 1e-4f, "quad hangs 1.5 m in front of the camera frame");
+        {   // stamped (world-stable) image: the card hangs in the model's space, at the camera pose of the frame's stamp
+            Vector3 rel = camFrame.InverseTransformPoint(canvasRt.position);
+            float ang = Quaternion.Angle(canvasRt.rotation, camFrame.rotation);
+            Check(canvasRt.parent == fpv.Model.Root && Mathf.Abs(rel.z - 1.5f) < 0.03f && new Vector2(rel.x, rel.y).magnitude < 0.05f && ang < 2f,
+                  $"quad hangs 1.5 m in front of the camera frame, in the model's space (rel {rel.x:F3},{rel.y:F3},{rel.z:F3}, {ang:F2} deg, matched {fpv.StampMatched}, fallbacks {fpv.StampFallbacks})");
+        }
 
         // Screenshots.
         Shot("fpv_view", head);
@@ -603,14 +608,14 @@ MonoBehaviour:
         Check(!Settings.DebugCapture, "DebugCapture flag cleared after the capture");
 
         // Toggle back to blocks and again to first person.
-        hud.SetRobotModel(false);
+        hud.SetCameraLayout("blocks"); hud.SetRobotModel(false);   // leave first person: the model toggle alone only hides the meshes
         yield return Frames(3);
         Check(!hud.FirstPerson && images.Panels.All(p => p.Visible), $"blocks reappear ({images.Panels.Count(p => p.Visible)}/{images.Panels.Count})");
         Check(Object.FindObjectsByType<RobotModel>(FindObjectsSortMode.None).Length == 0 && Object.FindFirstObjectByType<FirstPersonView>() == null, "model gone in blocks mode");
-        Check(!Settings.For(AssetDatabase.LoadAssetAtPath<RobotProfile>(Spec.ProfilePath)).ModelOn && Settings.For(AssetDatabase.LoadAssetAtPath<RobotProfile>(Spec.ProfilePath)).Layout == "firstperson", "RobotModel pref = 0, CameraLayout pref kept = firstperson");
+        Check(!Settings.For(AssetDatabase.LoadAssetAtPath<RobotProfile>(Spec.ProfilePath)).ModelOn && Settings.For(AssetDatabase.LoadAssetAtPath<RobotProfile>(Spec.ProfilePath)).Layout == "blocks", "RobotModel pref = 0, CameraLayout pref = blocks");
         Shot("fpv_blocks_after_toggle", head);
         Exception ex = null;
-        try { hud.SetRobotModel(true); } catch (Exception x) { ex = x; }
+        try { hud.SetRobotModel(true); hud.SetCameraLayout("firstperson"); } catch (Exception x) { ex = x; }
         yield return Seconds(3.0);
         var fpv2 = Object.FindFirstObjectByType<FirstPersonView>();
         Check(ex == null && fpv2 != null && fpv2.Model != null && fpv2 != fpv, $"first person again: model recreated (exception: {ex?.Message ?? "none"})");

@@ -84,6 +84,7 @@ public static class GuiBVerify
     {
         PlayerPrefs.DeleteAll();
         PlayerPrefs.SetString("RosIPAddress", "127.0.0.2");   // isolated: never reach a live ros_tcp_endpoint
+        foreach (var r in new[] { "SOBIT_HOME", "SOBIT_LIGHT" }) { var rs = Settings.For(Profile(r)); rs.ModelOn = false; rs.Layout = "blocks"; }   // the arc + bar (first person hides both)
         PlayerPrefs.Save();
         HudTheme.Reload();
         Application.logMessageReceived += (c, s, t) =>

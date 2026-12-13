@@ -113,6 +113,8 @@ public class RobotModel : MonoBehaviour
 
     void Init()
     {
+        foreach (var r in GetComponentsInChildren<Renderer>(true))
+            if (!(r is LineRenderer || r is TrailRenderer)) _meshes.Add(r);
         foreach (var info in GetComponentsInChildren<RobotLink>(true))
         {
             if (string.IsNullOrEmpty(info.frame) || _links.ContainsKey(info.frame)) continue;
@@ -239,6 +241,62 @@ public class RobotModel : MonoBehaviour
             foreach (var r in p.renderers) if (r != null) r.enabled = !on;
         }
         foreach (var root in v.roots) root.gameObject.SetActive(on);
+    }
+
+    // --- Meshes: the bar's "Robot model" toggle and "Robot" opacity; the links follow /tf either way. Only the
+    // prefab's own renderers (overlays hung on links keep theirs); forceRenderingOff leaves `enabled` to the
+    // variants and hidden links. ---
+
+    readonly List<Renderer> _meshes = new List<Renderer>();
+    readonly Dictionary<Renderer, Material[]> _opaque = new Dictionary<Renderer, Material[]>();
+    readonly List<Material> _faded = new List<Material>();
+    public bool MeshesShown { get; private set; } = true;
+    public float Opacity { get; private set; } = 1f;
+
+    public void SetMeshes(bool shown, float opacity)
+    {
+        MeshesShown = shown;
+        foreach (var r in _meshes) if (r != null) r.forceRenderingOff = !shown;
+        opacity = Mathf.Clamp01(opacity);
+        if (Mathf.Approximately(opacity, Opacity)) return;
+        RestoreMaterials();
+        Opacity = opacity;
+        if (opacity >= 1f) return;
+        var copies = new Dictionary<Material, Material>();   // one faded copy per material
+        foreach (var r in _meshes)
+        {
+            if (r == null) continue;
+            var mats = r.sharedMaterials;
+            _opaque[r] = (Material[])mats.Clone();
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null || !mats[i].HasProperty("_Surface")) continue;
+                if (!copies.TryGetValue(mats[i], out var m))
+                {
+                    m = OverlayMaterials.Transparent(new Material(mats[i]));
+                    foreach (var prop in new[] { "_BaseColor", "_Color" })
+                        if (m.HasProperty(prop)) { var c = m.GetColor(prop); c.a *= opacity; m.SetColor(prop, c); }
+                    copies[mats[i]] = m;
+                    _faded.Add(m);
+                }
+                mats[i] = m;
+            }
+            r.sharedMaterials = mats;
+        }
+    }
+
+    void RestoreMaterials()
+    {
+        foreach (var kv in _opaque) if (kv.Key != null) kv.Key.sharedMaterials = kv.Value;
+        _opaque.Clear();
+        foreach (var m in _faded) if (m != null) Destroy(m);
+        _faded.Clear();
+        Opacity = 1f;
+    }
+
+    void OnDestroy()
+    {
+        foreach (var m in _faded) if (m != null) Destroy(m);
     }
 
     // "<ns>/base_footprint" -> "base_footprint"; frame ids without that prefix pass unchanged.

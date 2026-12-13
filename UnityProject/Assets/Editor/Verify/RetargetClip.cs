@@ -1,4 +1,4 @@
-// Live demo of hand retargeting as seen in the Quest (VERIFY_LIVE=1, sobits_teleop robot_name:=floating_ee + fake_quest_app --hands both):
+// Live demo of hand retargeting as seen in the Quest (VERIFY_LIVE=1, sobits_teleop robot_name:=yubi_floating + fake_quest_app --hands both):
 // the app's hand meshes are posed from the same /<ns>/quest/hand/*/joints the retargeting reads (no hand tracking in
 // the editor; the app's input is Hand), the End effector only (YUBI) model follows the sim's /tf, the head camera image the sim.
 // Frames: first-person view from the fake headset and a close-up of the right hand, under <shots>/retarget/frames.
@@ -20,7 +20,7 @@ using Object = UnityEngine.Object;
 public static class RetargetClip
 {
     static IEnumerator _run; static double _until; static int _fail, _pass;
-    const string Asset = "Assets/Robots/YUBI_FLOATING.asset", Ns = "floating_ee";
+    const string Asset = "Assets/Robots/YUBI_FLOATING.asset", Ns = "yubi_floating";
     const int Frames = 240;          // 24 s at 10 fps: four grip cycles of the fake app
     const float FrameS = 0.1f;
 

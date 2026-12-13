@@ -135,28 +135,35 @@ public class RobotSettings
     // Marks the robot's old keys as handled (also set by Forget, so a removed robot never comes back).
     internal string MigratedKey => _prefix + "migrated";
 
-    // The robot model is shown (default off).
+    // The robot model's meshes are shown (default on; robots and end effectors alike).
     public bool ModelOn
     {
-        get => PlayerPrefs.GetInt(_prefix + "ModelOn", 0) == 1;
+        get => PlayerPrefs.GetInt(_prefix + "ModelOn", 1) == 1;
         set => PlayerPrefs.SetInt(_prefix + "ModelOn", value ? 1 : 0);
     }
     public bool HasModelOn => PlayerPrefs.HasKey(_prefix + "ModelOn");
 
-    // Camera layout, "blocks" (default) or "firstperson".
+    // Camera layout, "firstperson" (default) or "blocks".
     public string Layout
     {
-        get => PlayerPrefs.GetString(_prefix + "Layout", FirstPersonView.LayoutBlocks);
+        get => PlayerPrefs.GetString(_prefix + "Layout", FirstPersonView.LayoutFirstPerson);
         set => PlayerPrefs.SetString(_prefix + "Layout", value);
     }
     public bool HasLayout => PlayerPrefs.HasKey(_prefix + "Layout");
 
     // Opacity of the operator's hand / controller models in first person (HandModelFade.Steps; 0 = hidden with the
-    // bar, as before). Default: half for floating end effectors (the gripper sits in the hand), else 0.
+    // bar, as before). Default half: the end effector under the hand stays visible.
     public float HandOpacity
     {
-        get => Mathf.Clamp01(PlayerPrefs.GetFloat(_prefix + "HandOpacity", _robot.modelAtTrackingOrigin ? 0.5f : 0f));
+        get => Mathf.Clamp01(PlayerPrefs.GetFloat(_prefix + "HandOpacity", 0.5f));
         set => PlayerPrefs.SetFloat(_prefix + "HandOpacity", Mathf.Clamp01(value));
+    }
+
+    // Opacity of the robot model's meshes (ModelOpacity.Steps, default 100 %).
+    public float ModelOpacity
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetFloat(_prefix + "ModelOpacity", 1f), global::ModelOpacity.Steps[0], 1f);
+        set => PlayerPrefs.SetFloat(_prefix + "ModelOpacity", Mathf.Clamp01(value));
     }
 
     public CameraSettings Camera(RobotProfile.CameraConfig cam) => new CameraSettings(_prefix + "cam/" + Sanitize(cam.topicSuffix) + "/");
@@ -179,6 +186,7 @@ public class RobotSettings
         PlayerPrefs.DeleteKey(_prefix + "ModelOn");
         PlayerPrefs.DeleteKey(_prefix + "Layout");
         PlayerPrefs.DeleteKey(_prefix + "HandOpacity");
+        PlayerPrefs.DeleteKey(_prefix + "ModelOpacity");
         foreach (var cam in _robot.cameras) Camera(cam).Clear();
         PlayerPrefs.SetInt(MigratedKey, 1);
         PlayerPrefs.Save();

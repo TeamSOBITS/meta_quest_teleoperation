@@ -3,13 +3,13 @@ using UnityEngine;
 
 /// <summary>
 /// The robot screen's view state, owned by <see cref="TeleopHud"/> (which forwards its public
-/// members): robot model on / off and camera layout ("blocks" or "firstperson"), both kept per robot;
-/// the first-person view, the overlays (see Overlays/), the status strip, the lowered bar and the
-/// hidden controller visuals that go with them.
+/// members): robot model meshes on / off and their opacity, camera layout ("blocks" or "firstperson"),
+/// all kept per robot, with the same defaults for robots and end effectors; the first-person view, the
+/// overlays (see Overlays/), the status strip, the lowered bar and the hidden controller visuals that go with them.
 ///
 /// Camera layout: "blocks" (the camera blocks stay as arranged) or "firstperson" (head camera image at
-/// its true field of view and hand cards instead of the blocks). Without a robot model the layout
-/// control is disabled and the blocks are shown.
+/// its true field of view and hand cards instead of the blocks). First person keeps following the model's
+/// frames with its meshes hidden. Without a robot model the layout control is disabled and the blocks are shown.
 /// </summary>
 public class ViewController : MonoBehaviour
 {
@@ -18,10 +18,13 @@ public class ViewController : MonoBehaviour
     QuestControllerPublisher Publisher => _hud.publisher;
     Transform Bar => _hud.Bar;
 
+    // The robot model's meshes are shown (the model itself exists while they are or in first person).
     public bool RobotModelOn { get; private set; }
+    public float ModelOpacity { get; private set; } = 1f;
     public string CameraLayout { get; private set; } = FirstPersonView.LayoutBlocks;
-    // The first-person layout is in effect (model on + layout "firstperson").
-    public bool FirstPerson => RobotModelOn && CameraLayout == FirstPersonView.LayoutFirstPerson;
+    bool HasModel => Images != null && Images.Profile != null && Images.Profile.HasModel;
+    // The first-person layout is in effect (a robot with a model + layout "firstperson").
+    public bool FirstPerson => HasModel && CameraLayout == FirstPersonView.LayoutFirstPerson;
     // Raised when the model or the layout changes (the bar syncs its controls).
     public event Action ViewChanged;
 
@@ -61,17 +64,16 @@ public class ViewController : MonoBehaviour
             Settings.EnsureMigrated(profile);
             var saved = Settings.For(profile);
             HandOpacity = saved.HandOpacity;
+            ModelOpacity = saved.ModelOpacity;
             bool model = saved.ModelOn;
             string layout = saved.Layout;
-            // Floating end effectors: nothing to see without the model, so first person until the user changes it.
-            if (profile.modelAtTrackingOrigin && !saved.HasModelOn) model = true;
-            if (profile.modelAtTrackingOrigin && !saved.HasLayout) layout = FirstPersonView.LayoutFirstPerson;
-            bool save = modeOverride == null;
             if (modeOverride == FirstPersonView.LayoutFirstPerson) { model = true; layout = FirstPersonView.LayoutFirstPerson; }
             else if (modeOverride == "model") { model = true; layout = FirstPersonView.LayoutBlocks; }
             else if (modeOverride == FirstPersonView.LayoutBlocks) { model = false; layout = FirstPersonView.LayoutBlocks; }
             CameraLayout = NormalizeLayout(layout);
-            if (model) SetRobotModel(true, save);
+            RobotModelOn = model;
+            ApplyView();
+            return;
         }
         UpdateStatusStrip();   // model off (the model path made its own above)
     }
@@ -79,7 +81,7 @@ public class ViewController : MonoBehaviour
     static string NormalizeLayout(string layout)
         => layout == FirstPersonView.LayoutFirstPerson ? FirstPersonView.LayoutFirstPerson : FirstPersonView.LayoutBlocks;
 
-    // Robot model on / off (default off, kept per robot). Robots without a model stay off.
+    // Robot model meshes on / off (default on, kept per robot). Robots without a model stay off.
     public void SetRobotModel(bool on, bool save = true)
     {
         var profile = Images != null ? Images.Profile : null;
@@ -99,8 +101,7 @@ public class ViewController : MonoBehaviour
         ApplyView();
     }
 
-    // Camera layout, "blocks" (default) or "firstperson" (kept per robot). It only takes effect while
-    // the robot model is on; the choice is remembered meanwhile.
+    // Camera layout, "firstperson" (default) or "blocks" (kept per robot); robots without a model stay in blocks.
     public void SetCameraLayout(string layout, bool save = true)
     {
         layout = NormalizeLayout(layout);
@@ -113,6 +114,24 @@ public class ViewController : MonoBehaviour
             Settings.Save();
         }
         ApplyView();
+    }
+
+    public void SetModelOpacity(float opacity, bool save = true)
+    {
+        ModelOpacity = Mathf.Clamp(opacity, global::ModelOpacity.Steps[0], 1f);
+        var profile = Images != null ? Images.Profile : null;
+        if (profile != null && save)
+        {
+            Settings.For(profile).ModelOpacity = ModelOpacity;
+            Settings.Save();
+        }
+        ApplyMeshes();
+        ViewChanged?.Invoke();
+    }
+
+    void ApplyMeshes()
+    {
+        if (_fpv != null && _fpv.Model != null) _fpv.Model.SetMeshes(RobotModelOn, ModelOpacity);
     }
 
     public void SetHandOpacity(float opacity, bool save = true)
@@ -135,12 +154,14 @@ public class ViewController : MonoBehaviour
         bool fp = FirstPerson;
 
         DestroyStrip();   // placement and model readings differ between layouts
-        if (RobotModelOn && _fpv == null) _fpv = FirstPersonView.Create(Images, profile);
-        else if (!RobotModelOn && _fpv != null)
+        bool want = HasModel && (RobotModelOn || fp);   // first person follows the model's frames, meshes shown or not
+        if (want && _fpv == null) _fpv = FirstPersonView.Create(Images, profile);
+        else if (!want && _fpv != null)
         {
             Destroy(_fpv.gameObject);
             _fpv = null;
         }
+        ApplyMeshes();
         if (_fpv != null) _fpv.SetFirstPersonLayout(fp);
         SyncOverlays();
         Images.SetBlocksShown(!fp);
@@ -154,7 +175,7 @@ public class ViewController : MonoBehaviour
         UpdateStatusStrip();
         UpdateControllerVisuals();
         PushEditable(true);
-        DevLog.Log("FPV", $"view -> model {(RobotModelOn ? "on" : "off")}, layout {(RobotModelOn ? CameraLayout : FirstPersonView.LayoutBlocks)}");
+        DevLog.Log("FPV", $"view -> model {(RobotModelOn ? "on" : "off")} at {ModelOpacity:P0}, layout {(HasModel ? CameraLayout : FirstPersonView.LayoutBlocks)}");
         ViewChanged?.Invoke();
     }
 
@@ -272,15 +293,15 @@ public class ViewController : MonoBehaviour
         _visuals.SetHidden(FirstPerson && Bar != null && !Bar.gameObject.activeSelf);
     }
 
-    // Arm targets and base velocity exist while the robot model is on, hand cams and the hand ghost in the first-person layout.
+    // Arm targets and base velocity exist while the model's meshes are shown, hand cams and the hand ghost in the first-person layout.
     void SyncOverlays()
     {
         var model = _fpv != null ? _fpv.Model : null;
         var profile = Images != null ? Images.Profile : null;
         Sync(ref _handCams, model != null && FirstPerson, () => HandCamPip.Create(Images, model, profile));
-        Sync(ref _targets, model != null, () => ArmTargets.Create(model, profile));
+        Sync(ref _targets, model != null && RobotModelOn, () => ArmTargets.Create(model, profile));
         Sync(ref _ghost, model != null && FirstPerson, () => HandGhost.Create(model, profile, () => _hud.HandStatus));
-        Sync(ref _baseVel, model != null, () => BaseVelocity.Create(model, profile));
+        Sync(ref _baseVel, model != null && RobotModelOn, () => BaseVelocity.Create(model, profile));
     }
 
     // Layout mode (controls off): the first-person cards get their Rename buttons, as the blocks do.
