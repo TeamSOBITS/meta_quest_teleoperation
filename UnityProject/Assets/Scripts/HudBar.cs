@@ -3,41 +3,41 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Head-locked bar under the camera blocks, the same for every robot:
+/// Head-locked bar under the camera blocks, the same for every robot: a header, then one titled section per topic.
 ///
-///   +-----------------------------------------------------------------------------+
-///   | SOBIT LIGHT (JOY ON)  ROS IP 192.168.11.20 (REC 00:01:05) (connected) [Edit]|
-///   |-----------------------------------------------------------------------------|
-///   | [x] Control robot [ ] Lazy follow | [x] Head Camera   [x] Hand Camera | [Reset layout]|
-///   | [ ] Passthrough [x] Compressed img| [x] Front Camera  [ ] Back Camera | [<- Robots   ]|
-///   | [ ] Robot model   [Hands: 50 %]   |                                   | [Recenter    ]|
-///   | Camera layout [Blocks][First person]| (hint, first-person layout only) |               |
-///   +-----------------------------------------------------------------------------+
+///   +------------------------------------------------------------------------------------------+
+///   | SOBIT HOME (CONTROL ON)   127.0.0.1   (REC 00:01:05) (connected) [Edit] [<- Robots]          |
+///   |------------------------------------------------------------------------------------------|
+///   | CONTROL          | VIEW                       | CAMERAS                      | RECORD      |
+///   | [x] Control robot| [Blocks]   [First person]  | [x] Left Hand   [x] Head     | [● Record]  |
+///   | [ ] Lazy follow  | [x] Robot model [Robot 100%]| [x] Right Hand  [x] Compressed| [Save]      |
+///   | [Input: Hand]    | [Hands: 50 %]  [Recenter]  | [Reset layout]               | [Discard]   |
+///   |                  | [ ] Passthrough  (hint)    |                              |             |
+///   +------------------------------------------------------------------------------------------+
 ///
-/// Robot model shows the robot's 3D model around you (greyed "(no model)" for robots without one).
-/// Hands (first person only) steps the opacity of your own hand / controller models: off, 25 ... 100 %
-/// (see HandModelFade), so the end effector under your hand shows through more or less.
-/// Camera layout (only with the model on): Blocks keeps the camera blocks, First person shows the
-/// head camera at its true field of view and the hand cameras at the hands. Compressed images off
-/// subscribes the raw image topics instead; it reopens the robot screen (subscriptions cannot be
-/// dropped), so it is applied at once.
-///
-/// Passthrough swaps the dark studio background for the real room (see PassthroughMode);
-/// the choice is saved and also applies to the robot selection screen.
-///
-/// The VLA pill (REC / PLAY ...) shows only while a recorder or deploy node publishes its status (HudBar.Vla.cs).
-///
-/// While Joy is published the bar also gets an amber outline, so it is obvious at a
-/// glance that the controllers are driving the robot.
+/// CONTROL: Control robot (TF + Joy, through a 2 s countdown), Lazy follow, and the Input switch (controller | hand)
+/// while hand_retarget runs. VIEW: the camera layout (Blocks | First person, robots with a model), the robot model
+/// and its opacity, your hand models' opacity (first person), Recenter (model shown or first person) and
+/// Passthrough (also on the selection screen). CAMERAS: one toggle per camera, Compressed images (off = raw topics;
+/// reopens the robot screen, as topics cannot be unsubscribed), Reset layout, and for added robots Find cameras and
+/// the Joy namespace. RECORD: Record / Save / Discard while a recorder publishes its status (else a note); in setup
+/// mode SETUP with Save robot / Cancel. The VLA pill (REC / PLAY ...) shows while a recorder or deploy node
+/// publishes (HudBar.Vla.cs). While Joy is published the bar gets an amber outline.
 /// </summary>
 public partial class HudBar : MonoBehaviour
 {
     // Sizes in mm on a canvas at HudTheme.ReferenceDistance.
     const float WidthMm = 5000f, PaddingMm = HudTheme.Padding, GapMm = HudTheme.Gap, OutlineMm = 22f;
     const float HeaderHeightMm = 220f, RowHeightMm = 150f, DividerMm = 4f, EditInsetMm = 30f;
-    const float JoyColumnMm = 2000f, ButtonColumnMm = 560f, PillWidthMm = 640f, LayoutLabelMm = 640f;
-    const float JoyOutlineAlpha = 0.6f, SelectedSegmentAlpha = 0.25f, SaveTint = 0.55f;
-    const int CameraColumns = 2, LeftColumnRows = 5;
+    const float PillWidthMm = 640f;
+    // A long robot name shrinks (down to MinNameFontRatio) to this width, so the ROS IP keeps its room.
+    const float NameMaxMm = 1300f, MinNameFontRatio = 0.7f;
+    const float ChipPadRatio = 1.3f;   // header chips: text + this x body font
+    // Sections: fixed widths for CONTROL, VIEW and RECORD; CAMERAS takes the rest. A title row above the controls.
+    const float ControlSectionMm = 860f, ViewSectionMm = 1380f, RecordSectionMm = 520f, SectionTitleMm = 90f;
+    const float SectionPadMm = GapMm / 2f, SectionGapMm = 2f * SectionPadMm + DividerMm;   // pad, vertical divider, pad
+    const float JoyOutlineAlpha = 0.6f, SelectedSegmentAlpha = 0.25f, SaveTint = 0.55f, SectionTitleRatio = 0.8f;
+    const int CameraColumns = 2, ControlRows = 3, ViewRows = 4, RecordRows = 3;
     // Space between the lowest camera block and the bar (metres). Blocks are turned to face
     // the eye, which brings their lower outer corners slightly down in view; this gap absorbs it.
     const float GapBelowCamerasM = 0.17f;
@@ -74,21 +74,9 @@ public partial class HudBar : MonoBehaviour
 
     public static HudBar Create(Transform parent, QuestControllerPublisher publisher, ImageSubscriber images, TeleopHud hud)
     {
-        // Button column: Reset layout + Back, or in setup mode Reset layout + Save robot + Cancel.
-        int buttonRows = images.InSetup ? 3 : 2;
-        // The left column: Control robot, Lazy follow, Passthrough, Compressed images, Robot model and its
-        // opacity two per row, the Camera layout row and the Hands opacity.
-        // Added robots get "Find cameras" and "Joy namespace" buttons in the next free slots of
-        // the camera toggles.
-        int cameraSlots = CameraSlots(images);
-        // Models: the first-person hint takes the row below the camera toggles; Recenter takes a
-        // button slot (shown while the model is on).
-        bool hasModel = images.Profile.HasModel;
-        if (hasModel) buttonRows = Mathf.Max(buttonRows, 3);
-        int cameraRows = CameraRows(images);
-        int controlRows = Mathf.Max(LeftColumnRows, buttonRows, cameraRows + (hasModel ? 1 : 0));
-        float controlsH = controlRows * RowHeightMm + (controlRows - 1) * GapMm;
-        float heightMm = PaddingMm + HeaderHeightMm + GapMm + DividerMm + GapMm + controlsH + PaddingMm;
+        int rows = Mathf.Max(ControlRows, ViewRows, CameraRows(images), images.InSetup ? 2 : RecordRows);
+        float controlsH = rows * RowHeightMm + (rows - 1) * GapMm;
+        float heightMm = PaddingMm + HeaderHeightMm + GapMm + DividerMm + GapMm + SectionTitleMm + GapMm + controlsH + PaddingMm;
 
         // Top edge just below the lowest point the camera blocks may reach.
         float topY = images.minBottom - GapBelowCamerasM;
@@ -107,38 +95,37 @@ public partial class HudBar : MonoBehaviour
         return bar;
     }
 
-    // Camera toggles, plus "Find cameras" and "Joy namespace" for added robots and the collection buttons
-    // (RobotProfile.collectControls), fill the camera columns row by row.
-    static int CameraSlots(ImageSubscriber images)
-        => images.Panels.Count + (images.Profile.isCustom ? 2 : 0) + (images.Profile.collectControls ? CollectSlots : 0);
+    // CAMERAS slots: the camera toggles, Compressed images and Reset layout, then Find cameras and the Joy namespace
+    // for added robots; two per row.
+    static int CameraSlots(ImageSubscriber images) => images.Panels.Count + 2 + (images.Profile.isCustom ? 2 : 0);
     static int CameraRows(ImageSubscriber images) => Mathf.CeilToInt(CameraSlots(images) / (float)CameraColumns);
 
-    // Columns of the control area, in mm from the bar's top-left corner; `Top` is where its first row starts.
+    // Section columns, in mm from the bar's top-left corner; `Top` is where the first control row starts.
     struct Cursor
     {
-        public float Top;
-        public float Half, RightX;                 // the left column holds two toggles per row
-        public float CameraLeft, CameraWidth, CameraColW;
-        public float ButtonsLeft;
+        public float TitleTop, Top, Bottom;
+        public float ControlX, ViewX, CameraX, RecordX;
+        public float ViewHalf, CameraW, CameraColW;
 
-        public static Cursor At(float top)
+        public static Cursor At(float titleTop, float bottom)
         {
-            float inner = WidthMm - 2f * PaddingMm;
-            var c = new Cursor { Top = top };
-            c.Half = (JoyColumnMm - GapMm) / 2f;
-            c.RightX = PaddingMm + c.Half + GapMm;
-            c.CameraLeft = PaddingMm + JoyColumnMm + GapMm;
-            c.CameraWidth = inner - JoyColumnMm - GapMm - ButtonColumnMm - GapMm;
-            c.CameraColW = (c.CameraWidth - (CameraColumns - 1) * GapMm) / CameraColumns;
-            c.ButtonsLeft = WidthMm - PaddingMm - ButtonColumnMm;
+            var c = new Cursor { TitleTop = titleTop, Top = titleTop + SectionTitleMm + GapMm, Bottom = bottom };
+            c.ControlX = PaddingMm;
+            c.ViewX = c.ControlX + ControlSectionMm + SectionGapMm;
+            c.CameraX = c.ViewX + ViewSectionMm + SectionGapMm;
+            c.RecordX = WidthMm - PaddingMm - RecordSectionMm;
+            c.CameraW = c.RecordX - SectionGapMm - c.CameraX;
+            c.ViewHalf = (ViewSectionMm - GapMm) / 2f;
+            c.CameraColW = (c.CameraW - (CameraColumns - 1) * GapMm) / CameraColumns;
             return c;
         }
 
         public float Row(int i) => Top + i * (RowHeightMm + GapMm);
+        public float ViewRight => ViewX + ViewHalf + GapMm;
         // Slot i of the camera columns (filled left to right, then down).
         public void CameraSlot(int i, out float left, out float top)
         {
-            left = CameraLeft + (i % CameraColumns) * (CameraColW + GapMm);
+            left = CameraX + (i % CameraColumns) * (CameraColW + GapMm);
             top = Row(i / CameraColumns);
         }
     }
@@ -150,16 +137,18 @@ public partial class HudBar : MonoBehaviour
         _outline = HudUi.Ring(HudUi.Box(root, "Outline", Color.clear), OutlineMm / HudUi.RingThicknessRatio);
         HudUi.Stretch(_outline.rectTransform, -OutlineMm);
 
-        var cursor = Cursor.At(BuildHeader(root, images));
-        BuildControls(root, cursor, images, hud);
-        BuildCameraToggles(root, cursor, images);
-        BuildActions(root, cursor, images, hud);
+        var at = Cursor.At(BuildHeader(root, images, hud), heightMm - PaddingMm);
+        BuildSections(root, at, images);
+        BuildControls(root, at, images, hud);
+        BuildView(root, at, images, hud);
+        BuildCameraToggles(root, at, images);
+        BuildRecord(root, at, images, hud);
         SyncView();
     }
 
-    // Robot name and Joy state chip on the left; ROS IP, connection pill and Edit on the right; then the divider.
-    // Returns the top of the control rows.
-    float BuildHeader(RectTransform root, ImageSubscriber images)
+    // Robot name and Joy state chip on the left; ROS IP, VLA pill, connection pill, Edit and Robots (not in setup
+    // mode: Cancel leaves it) on the right; then the divider. Returns the top of the section titles.
+    float BuildHeader(RectTransform root, ImageSubscriber images, TeleopHud hud)
     {
         float title = HudTheme.TitleFontBase * HudUi.MmPerMetre;
         float body  = HudTheme.BodyFontBase  * HudUi.MmPerMetre;
@@ -169,33 +158,41 @@ public partial class HudBar : MonoBehaviour
         var name = HudUi.Label(root, "Robot", robotName, title, TextAlignmentOptions.Left);
         name.fontStyle = FontStyles.Bold;
         name.textWrappingMode = TextWrappingModes.NoWrap;
-        float nameW = name.GetPreferredValues(robotName).x;
+        float nameW = Mathf.Min(name.GetPreferredValues(robotName).x, NameMaxMm);
+        name.enableAutoSizing = true;
+        name.fontSizeMax = name.fontSize;
+        name.fontSizeMin = name.fontSize * MinNameFontRatio;
+        name.overflowMode = TextOverflowModes.Ellipsis;
         HudUi.Place(name.rectTransform, PaddingMm, top, nameW, HeaderHeightMm);
 
         float chipH = body * 1.7f;
         (_joyChip, _joyText) = HudUi.Pill(root, "Joy State", "", body, chipH, Color.clear, Color.white, bold: true);
         float chipW = Mathf.Max(_joyText.GetPreferredValues(JoyOnText).x, _joyText.GetPreferredValues(JoyOffText).x,
-                                images.InSetup ? _joyText.GetPreferredValues(SetupChipText(images)).x : 0f) + 2f * body;
+                                images.InSetup ? _joyText.GetPreferredValues(SetupChipText(images)).x : 0f) + ChipPadRatio * body;
         float chipLeft = PaddingMm + nameW + GapMm;
         HudUi.Place(_joyChip.rectTransform, chipLeft, top + (HeaderHeightMm - chipH) / 2f, chipW, chipH);
 
-        // ROS IP, connection pill, Edit
+        // Robots (back to the selection), Edit, connection pill, the ROS IP (no caption: room for the VLA pill)
+        float buttonTop = top + EditInsetMm, buttonH = HeaderHeightMm - 2f * EditInsetMm;
+        float right = WidthMm - PaddingMm;
+        if (!images.InSetup)
+        {
+            var back = HudUi.Button(root, "\u2190 Robots", body, _publisher.BackToRobotSelection);
+            float backW = ButtonWidth(back, body);
+            HudUi.Place((RectTransform)back.transform, right - backW, buttonTop, backW, buttonH);
+            right -= backW + GapMm;
+        }
         var edit = HudUi.Button(root, "Edit", body, _publisher.OpenIpKeyboard);
-        float editLeft = WidthMm - PaddingMm - HudTheme.EditButtonWidth;
-        HudUi.Place((RectTransform)edit.transform, editLeft, top + EditInsetMm, HudTheme.EditButtonWidth, HeaderHeightMm - 2f * EditInsetMm);
+        float editW = ButtonWidth(edit, body);
+        float editLeft = right - editW;
+        HudUi.Place((RectTransform)edit.transform, editLeft, buttonTop, editW, buttonH);
 
-        float pillLeft = editLeft - GapMm - PillWidthMm;
         (_pill, _pillText) = HudUi.Pill(root, "Status", "", body, chipH, Color.clear, Color.white);
-        HudUi.Place(_pill.rectTransform, pillLeft, top + (HeaderHeightMm - chipH) / 2f, PillWidthMm, chipH);
+        float pillW = Mathf.Min(PillWidthMm, _pillText.GetPreferredValues("not connected").x + ChipPadRatio * body);
+        float pillLeft = editLeft - GapMm - pillW;
+        HudUi.Place(_pill.rectTransform, pillLeft, top + (HeaderHeightMm - chipH) / 2f, pillW, chipH);
 
-        var caption = HudUi.Label(root, "Caption", "ROS IP", body, TextAlignmentOptions.Left);
-        caption.color = HudTheme.Muted;
-        caption.textWrappingMode = TextWrappingModes.NoWrap;
-        float captionW = caption.GetPreferredValues("ROS IP").x;
-        float captionLeft = chipLeft + chipW + 3f * GapMm;
-        HudUi.Place(caption.rectTransform, captionLeft, top, captionW, HeaderHeightMm);
-
-        float ipLeft = captionLeft + captionW + GapMm;
+        float ipLeft = chipLeft + chipW + 2f * GapMm;
         _ip = HudUi.Label(root, "IP", "", title, TextAlignmentOptions.Left);
         _ip.textWrappingMode = TextWrappingModes.NoWrap;
         _ip.overflowMode = TextOverflowModes.Ellipsis;
@@ -208,8 +205,36 @@ public partial class HudBar : MonoBehaviour
         return top + DividerMm + GapMm;
     }
 
-    // Left column: two controls per row (Control robot, Lazy follow, Passthrough, Compressed, Robot model, Robot
-    // opacity), the Camera layout row and Hands.
+    // Header buttons fit their label (text + 1.5 x body font each side in all).
+    static float ButtonWidth(Button b, float body)
+    {
+        var t = b.GetComponentInChildren<TextMeshProUGUI>();
+        return t.GetPreferredValues(t.text).x + 1.5f * body;
+    }
+
+    // Section titles and the vertical dividers between the sections.
+    void BuildSections(RectTransform root, Cursor at, ImageSubscriber images)
+    {
+        float font = HudTheme.BodyFontBase * HudUi.MmPerMetre * SectionTitleRatio;
+        var titles = new[] { ("CONTROL", at.ControlX), ("VIEW", at.ViewX), ("CAMERAS", at.CameraX),
+                             (images.InSetup ? "SETUP" : "RECORD", at.RecordX) };
+        foreach (var (text, x) in titles)
+        {
+            var t = HudUi.Label(root, "Section " + text, text, font, TextAlignmentOptions.Left);
+            t.fontStyle = FontStyles.Bold;
+            t.characterSpacing = 8f;
+            t.color = HudTheme.Muted;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            HudUi.Place(t.rectTransform, x, at.TitleTop, 600f, SectionTitleMm);
+        }
+        foreach (float x in new[] { at.ViewX, at.CameraX, at.RecordX })
+        {
+            var d = HudUi.Box(root, "Section Divider", HudTheme.Divider);
+            HudUi.Place(d.rectTransform, x - SectionPadMm - DividerMm, at.TitleTop, DividerMm, at.Bottom - at.TitleTop);
+        }
+    }
+
+    // CONTROL: Control robot, Lazy follow, and the Input switch (HudBar.Collect.cs).
     void BuildControls(RectTransform root, Cursor at, ImageSubscriber images, TeleopHud hud)
     {
         float body = HudTheme.BodyFontBase * HudUi.MmPerMetre;
@@ -219,52 +244,56 @@ public partial class HudBar : MonoBehaviour
         var joy = HudUi.Toggle(root, "Control robot", body, _publisher.controlRobot, RequestControl);
         _countdown = new ControlCountdown(_publisher, joy);
         joy.interactable = !images.InSetup;  // setup mode stays in layout mode
-        HudUi.Place((RectTransform)joy.transform, PaddingMm, at.Row(0), at.Half, RowHeightMm);
+        HudUi.Place((RectTransform)joy.transform, at.ControlX, at.Row(0), ControlSectionMm, RowHeightMm);
         var lazy = HudUi.Toggle(root, "Lazy follow", body, hud.LazyFollow, hud.SetLazyFollow);
-        HudUi.Place((RectTransform)lazy.transform, at.RightX, at.Row(0), at.Half, RowHeightMm);
+        HudUi.Place((RectTransform)lazy.transform, at.ControlX, at.Row(1), ControlSectionMm, RowHeightMm);
+        BuildInput(root, at.ControlX, at.Row(2), ControlSectionMm, body);
+    }
+
+    // VIEW: Blocks | First person; Robot model + its opacity; Hands + Recenter; Passthrough + the first-person hint.
+    void BuildView(RectTransform root, Cursor at, ImageSubscriber images, TeleopHud hud)
+    {
+        float body = HudTheme.BodyFontBase * HudUi.MmPerMetre;
+        bool hasModel = images.Profile.HasModel;
+
+        // Camera layout: segmented Blocks | First person, for robots with a model.
+        _blocksButton = HudUi.Button(root, "Blocks", body, () => hud.SetCameraLayout(FirstPersonView.LayoutBlocks));
+        HudUi.Place((RectTransform)_blocksButton.transform, at.ViewX, at.Row(0), at.ViewHalf, RowHeightMm);
+        _firstPersonButton = HudUi.Button(root, "First person", body, () => hud.SetCameraLayout(FirstPersonView.LayoutFirstPerson));
+        HudUi.Place((RectTransform)_firstPersonButton.transform, at.ViewRight, at.Row(0), at.ViewHalf, RowHeightMm);
+
+        // Robot model meshes on / off and their opacity: need the robot's 3D model; without one they are greyed out.
+        _modelToggle = HudUi.Toggle(root, "Robot model", body, hud.RobotModelOn, on => hud.SetRobotModel(on));
+        _modelToggle.interactable = hasModel && !images.InSetup;
+        HudUi.Place((RectTransform)_modelToggle.transform, at.ViewX, at.Row(1), at.ViewHalf, RowHeightMm);
+        _modelOpacityButton = HudUi.Button(root, ModelOpacity.Label(hud.ModelOpacity), body,
+                                           () => hud.SetModelOpacity(ModelOpacity.Next(hud.ModelOpacity)));
+        _modelOpacityButton.interactable = hasModel && hud.RobotModelOn;
+        HudUi.Place((RectTransform)_modelOpacityButton.transform, at.ViewRight, at.Row(1), at.ViewHalf, RowHeightMm);
+
+        _handsButton = HudUi.Button(root, HandModelFade.Label(hud.HandOpacity), body,
+                                    () => hud.SetHandOpacity(HandModelFade.Next(hud.HandOpacity)));
+        _handsButton.interactable = hasModel;
+        HudUi.Place((RectTransform)_handsButton.transform, at.ViewX, at.Row(2), at.ViewHalf, RowHeightMm);
+        if (hasModel)
+        {
+            _recenter = HudUi.Button(root, "Recenter", body, hud.Recenter);
+            HudUi.Place((RectTransform)_recenter.transform, at.ViewRight, at.Row(2), at.ViewHalf, RowHeightMm);
+        }
 
         var passthrough = HudUi.Toggle(root, "Passthrough", body, PassthroughMode.Enabled, on =>
         {
             PassthroughMode.Enabled = on;
             PassthroughMode.Apply(Camera.main, on);
         });
-        HudUi.Place((RectTransform)passthrough.transform, PaddingMm, at.Row(1), at.Half, RowHeightMm);
-
-        // Compressed images (global, default on). Off = raw image topics. Topics cannot be unsubscribed,
-        // so a change reopens the robot screen through the selection screen (RobotSelectionHud.AutoOpen).
-        var compressed = HudUi.Toggle(root, "Compressed", body, ImageSubscriber.Compressed, on =>
+        HudUi.Place((RectTransform)passthrough.transform, at.ViewX, at.Row(3), at.ViewHalf, RowHeightMm);
+        if (hasModel)
         {
-            if (on == ImageSubscriber.Compressed) return;
-            Settings.Compressed = on;
-            Settings.Save();
-            RobotSelectionHud.AutoOpen = images.Profile;
-            _publisher.BackToRobotSelection();
-        });
-        compressed.interactable = !images.InSetup;   // reopening would drop the robot being set up
-        HudUi.Place((RectTransform)compressed.transform, at.RightX, at.Row(1), at.Half, RowHeightMm);
-
-        // Robot model meshes on / off and their opacity: need the robot's 3D model; without one they are greyed out.
-        _modelToggle = HudUi.Toggle(root, "Robot model", body, hud.RobotModelOn, on => hud.SetRobotModel(on));
-        _modelToggle.interactable = images.Profile.HasModel && !images.InSetup;
-        HudUi.Place((RectTransform)_modelToggle.transform, PaddingMm, at.Row(2), at.Half, RowHeightMm);
-        _modelOpacityButton = HudUi.Button(root, ModelOpacity.Label(hud.ModelOpacity), body,
-                                           () => hud.SetModelOpacity(ModelOpacity.Next(hud.ModelOpacity)));
-        _modelOpacityButton.interactable = images.Profile.HasModel && hud.RobotModelOn;
-        HudUi.Place((RectTransform)_modelOpacityButton.transform, at.RightX, at.Row(2), at.Half, RowHeightMm);
-        _handsButton = HudUi.Button(root, HandModelFade.Label(hud.HandOpacity), body,
-                                    () => hud.SetHandOpacity(HandModelFade.Next(hud.HandOpacity)));
-        _handsButton.interactable = images.Profile.HasModel;
-        HudUi.Place((RectTransform)_handsButton.transform, PaddingMm, at.Row(4), at.Half, RowHeightMm);
-
-        // Camera layout: segmented Blocks | First person, for robots with a model.
-        float segFont = body * 0.9f, segW = (JoyColumnMm - LayoutLabelMm - 2f * GapMm) / 2f;
-        var layoutLabel = HudUi.Label(root, "Camera layout", "Camera layout", body, TextAlignmentOptions.Left);
-        layoutLabel.textWrappingMode = TextWrappingModes.NoWrap;
-        HudUi.Place(layoutLabel.rectTransform, PaddingMm, at.Row(3), LayoutLabelMm, RowHeightMm);
-        _blocksButton = HudUi.Button(root, "Blocks", segFont, () => hud.SetCameraLayout(FirstPersonView.LayoutBlocks));
-        HudUi.Place((RectTransform)_blocksButton.transform, PaddingMm + LayoutLabelMm + GapMm, at.Row(3), segW, RowHeightMm);
-        _firstPersonButton = HudUi.Button(root, "First person", segFont, () => hud.SetCameraLayout(FirstPersonView.LayoutFirstPerson));
-        HudUi.Place((RectTransform)_firstPersonButton.transform, PaddingMm + LayoutLabelMm + 2f * GapMm + segW, at.Row(3), segW, RowHeightMm);
+            _fpHint = HudUi.Label(root, "First person hint", "Arms appear twice\n(image + model)", body * 0.7f,
+                                  TextAlignmentOptions.Left);
+            _fpHint.color = HudTheme.Muted;
+            HudUi.Place(_fpHint.rectTransform, at.ViewRight, at.Row(3), at.ViewHalf, RowHeightMm);
+        }
     }
 
     // The model or the layout changed (or a toggle press was refused): follow it. The layout buttons

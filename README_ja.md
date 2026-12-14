@@ -30,7 +30,7 @@ ROS側は[TeamSOBITS/ros_tcp_endpoint](https://github.com/TeamSOBITS/ros_tcp_end
 
 **ロボット画面**
 - カメラ画像はアーチ状に並んだブロックとして表示．レイアウトモード（Control robotオフ）でコントローラまたは手でドラッグ・サイズ変更・名前変更（Rename）が可能
-- HUDバー: Control robot（オンにすると2秒のカウントダウン後に`/<ns>/joy`とTFの送信を開始），Lazy follow，Passthrough，Compressed，各カメラのON/OFF，Robot model，Camera layout（Blocks / First person），Reset layout，Recenter，← Robots（ロボット選択へ戻る）
+- HUDバー（全ロボット共通）: ヘッダ（ロボット名，CONTROL ON / LAYOUT MODE，ROS IP，VLA状態，接続状態，Edit，← Robots）と4つのセクション．CONTROL: Control robot（オンにすると2秒のカウントダウン後に`/<ns>/joy`とTFの送信を開始），Lazy follow，Input（controller / hand，`hand_retarget`動作中のみ）．VIEW: Camera layout（Blocks / First person），Robot modelと不透明度，Hands不透明度，Recenter，Passthrough．CAMERAS: 各カメラのON/OFF，Compressed，Reset layout．RECORD: レコーダ動作中のみRecord / Save / Discard（`quest_record_bridge`）
 - メニューボタンまたは手のひらを向けてピンチするジェスチャでHUDバーを表示/非表示．バー非表示中はステータスストリップを表示
 - First personレイアウト: 頭部カメラを実際の視野角で表示，ハンドカメラのカード，アームの目標マーカー，ベース速度の矢印，頭部の遅れを示すアウトライン
 

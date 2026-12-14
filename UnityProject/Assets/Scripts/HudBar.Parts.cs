@@ -2,67 +2,46 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The bar's camera toggles, the action buttons and the buttons for added robots (Find cameras, Joy namespace) with
-// their helpers; the rest is in HudBar.cs.
+// The bar's CAMERAS section (camera toggles, Compressed, Reset layout, and for added robots Find cameras / Joy
+// namespace) with their helpers; the rest is in HudBar.cs.
 public partial class HudBar
 {
-    // Middle columns: one toggle per camera (and, for added robots, Find cameras / Joy namespace); the
-    // first-person hint takes the row below them.
+    // CAMERAS: one toggle per camera, Compressed images, Reset layout, then (added robots) Find cameras and the Joy
+    // namespace; two per row.
     void BuildCameraToggles(RectTransform root, Cursor at, ImageSubscriber images)
     {
         float body = HudTheme.BodyFontBase * HudUi.MmPerMetre;
-        for (int i = 0; i < images.Panels.Count; i++)
+        int slot = 0;
+        void Put(Component c)
         {
-            var cam = images.Panels[i];
+            at.CameraSlot(slot++, out float left, out float top);
+            HudUi.Place((RectTransform)c.transform, left, top, at.CameraColW, RowHeightMm);
+        }
+        foreach (var cam in images.Panels)
+        {
             var t = HudUi.Toggle(root, cam.Label, body, images.IsOn(cam), on => images.SetCameraVisible(cam, on));
             _cameraToggles.Add((cam, t));
-            at.CameraSlot(i, out float left, out float top);
-            HudUi.Place((RectTransform)t.transform, left, top, at.CameraColW, RowHeightMm);
+            Put(t);
         }
 
-        int next = images.Panels.Count;
-        if (images.Profile.collectControls) next = BuildCollectButtons(root, at, body, next);
+        // Compressed images (global, default on). Off = raw image topics. Topics cannot be unsubscribed,
+        // so a change reopens the robot screen through the selection screen (RobotSelectionHud.AutoOpen).
+        var compressed = HudUi.Toggle(root, "Compressed", body, ImageSubscriber.Compressed, on =>
+        {
+            if (on == ImageSubscriber.Compressed) return;
+            Settings.Compressed = on;
+            Settings.Save();
+            RobotSelectionHud.AutoOpen = images.Profile;
+            _publisher.BackToRobotSelection();
+        });
+        compressed.interactable = !images.InSetup;   // reopening would drop the robot being set up
+        Put(compressed);
+        Put(HudUi.Button(root, "Reset layout", body, images.ResetLayout));
 
         if (images.Profile.isCustom)
         {
-            at.CameraSlot(next, out float findLeft, out float findTop);
-            HudUi.Place((RectTransform)BuildFindCameras(root, body, images).transform, findLeft, findTop, at.CameraColW, RowHeightMm);
-            at.CameraSlot(next + 1, out float nsLeft, out float nsTop);
-            HudUi.Place((RectTransform)BuildNamespaceButton(root, body, images).transform, nsLeft, nsTop, at.CameraColW, RowHeightMm);
-        }
-
-        if (images.Profile.HasModel)
-        {
-            _fpHint = HudUi.Label(root, "First person hint", "You see the robot's arms twice (image + model) \u2014 expected.",
-                                  body * 0.85f, TextAlignmentOptions.Left);
-            _fpHint.color = HudTheme.Muted;
-            HudUi.Place(_fpHint.rectTransform, at.CameraLeft, at.Row(CameraRows(images)), at.CameraWidth, RowHeightMm);
-        }
-    }
-
-    // Right column: Reset layout, then Back to robots (setup mode: Save robot and Cancel), then Recenter (models).
-    void BuildActions(RectTransform root, Cursor at, ImageSubscriber images, TeleopHud hud)
-    {
-        float body = HudTheme.BodyFontBase * HudUi.MmPerMetre;
-        var reset = HudUi.Button(root, "Reset layout", body, images.ResetLayout);
-        HudUi.Place((RectTransform)reset.transform, at.ButtonsLeft, at.Row(0), ButtonColumnMm, RowHeightMm);
-        if (images.InSetup)
-        {
-            var save = HudUi.Button(root, "Save robot", body, hud.SaveSetup);
-            save.GetComponent<Image>().color = HudTheme.WithAlpha(HudTheme.Accent * SaveTint, 1f);
-            HudUi.Place((RectTransform)save.transform, at.ButtonsLeft, at.Row(1), ButtonColumnMm, RowHeightMm);
-            var cancel = HudUi.Button(root, "Cancel", body, hud.CancelSetup);
-            HudUi.Place((RectTransform)cancel.transform, at.ButtonsLeft, at.Row(2), ButtonColumnMm, RowHeightMm);
-        }
-        else
-        {
-            var back = HudUi.Button(root, "\u2190 Robots", body, _publisher.BackToRobotSelection);
-            HudUi.Place((RectTransform)back.transform, at.ButtonsLeft, at.Row(1), ButtonColumnMm, RowHeightMm);
-        }
-        if (images.Profile.HasModel)
-        {
-            _recenter = HudUi.Button(root, "Recenter", body, hud.Recenter);
-            HudUi.Place((RectTransform)_recenter.transform, at.ButtonsLeft, at.Row(2), ButtonColumnMm, RowHeightMm);
+            Put(BuildFindCameras(root, body, images));
+            Put(BuildNamespaceButton(root, body, images));
         }
     }
 

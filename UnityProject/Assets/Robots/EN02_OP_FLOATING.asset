@@ -78,6 +78,5 @@ MonoBehaviour:
   firstPersonHiddenLinkPrefixes: []
   handVariants: []
   defaultHfov: 1.92
-  collectControls: 1
   modelAtTrackingOrigin: 1
   blockColumns: 3

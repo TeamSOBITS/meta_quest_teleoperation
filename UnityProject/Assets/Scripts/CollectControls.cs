@@ -3,11 +3,12 @@ using Unity.Robotics.ROSTCPConnector;
 using UnityEngine;
 
 /// <summary>
-/// Data collection without a robot (RobotProfile.collectControls, sobits_teleop.launch.py robot_name:=<hand>_floating):
-/// publishes the teleoperation input ("controller" | "hand", on change and every <see cref="RepeatS"/> so a
-/// restarted hand_retarget picks it up) and the recorder commands of the bar's buttons, both std_msgs/String
-/// under the robot namespace (TeleopConventions.TeleopInputTopic / RecordCommandTopic). The input is kept per
-/// robot. Lives next to QuestControllerPublisher and follows its namespace and Control robot switch.
+/// The bar's Input switch and Record / Save / Discard, for every robot: publishes the teleoperation input
+/// ("controller" | "hand", on change and every <see cref="RepeatS"/> so a restarted hand_retarget picks it up) and
+/// the recorder commands (sobits_teleop quest_record_bridge), both std_msgs/String under the robot namespace
+/// (TeleopConventions.TeleopInputTopic / RecordCommandTopic). The input is published only once chosen here (kept
+/// per robot); until then the switch shows the hand_retarget nodes' own input (<see cref="NodeInput"/>).
+/// Lives next to QuestControllerPublisher and follows its namespace and Control robot switch.
 /// </summary>
 public class CollectControls : MonoBehaviour
 {
@@ -21,7 +22,18 @@ public class CollectControls : MonoBehaviour
     float _nextInput;
     readonly StringMsg _msg = new StringMsg();
 
-    public string Input { get; private set; } = TeleopConventions.InputController;
+    string _chosen;   // the input chosen here (saved per robot); null = not chosen, the nodes keep theirs
+    // The hand_retarget nodes' input (their status), set by the bar; shown until an input is chosen.
+    public string NodeInput { get; set; }
+    public string Input
+    {
+        get
+        {
+            Follow();   // the saved choice of this namespace
+            return _chosen ?? (NodeInput == TeleopConventions.InputHand ? TeleopConventions.InputHand : TeleopConventions.InputController);
+        }
+    }
+    public bool Chosen { get { Follow(); return _chosen != null; } }
     public bool HandInput => Input == TeleopConventions.InputHand;
     // Last command sent (tests read it); null before the first.
     public string LastCommand { get; private set; }
@@ -41,8 +53,8 @@ public class CollectControls : MonoBehaviour
     public void SetInput(string input)
     {
         Follow();
-        Input = input == TeleopConventions.InputHand ? TeleopConventions.InputHand : TeleopConventions.InputController;
-        PlayerPrefs.SetString(PrefKey + _ns, Input);
+        _chosen = input == TeleopConventions.InputHand ? TeleopConventions.InputHand : TeleopConventions.InputController;
+        PlayerPrefs.SetString(PrefKey + _ns, _chosen);
         _nextInput = 0f;   // publish at once
     }
 
@@ -90,13 +102,13 @@ public class CollectControls : MonoBehaviour
         string prefix = string.IsNullOrEmpty(_ns) ? "/" : "/" + _ns + "/";
         _inputTopic = prefix + TeleopConventions.TeleopInputTopic;
         _recordTopic = prefix + TeleopConventions.RecordCommandTopic;
-        Input = PlayerPrefs.GetString(PrefKey + _ns, TeleopConventions.InputController);
+        _chosen = PlayerPrefs.HasKey(PrefKey + _ns) ? PlayerPrefs.GetString(PrefKey + _ns) : null;
         _registered = false;
     }
 
     void Update()
     {
-        if (Time.unscaledTime < _nextInput || !Ready()) return;
+        if (Time.unscaledTime < _nextInput || !Ready() || _chosen == null) return;
         _nextInput = Time.unscaledTime + RepeatS;
         _msg.data = Input;
         _ros.Publish(_inputTopic, _msg);

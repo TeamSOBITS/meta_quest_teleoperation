@@ -1,5 +1,5 @@
-// Verify harness: data collection without a robot (End effector only (YUBI) profile, RobotProfile.collectControls). Offline: the
-// profile, the bar's Input / Record / Save / Discard buttons (no overlap) and the rules behind them. Live (VERIFY_LIVE=1,
+// Verify harness: data collection without a robot (End effector only (YUBI) profile). Offline: the profile, the bar's
+// Input (while hand_retarget publishes) and Record / Save / Discard (while a recorder publishes; injected) and the rules behind them. Live (VERIFY_LIVE=1,
 // sobits_teleop.launch.py robot_name:=yubi_floating record:=true running): the Input button switches hand_retarget, Record / Save make an
 // episode through quest_record_bridge, pictures in $VERIFY_SHOTS/collect.
 // Run: tools/verify.sh --suite CollectVerify
@@ -13,6 +13,7 @@ using Unity.Robotics.ROSTCPConnector;
 using Unity.Robotics.ROSTCPConnector.ROSGeometry;
 using RosMessageTypes.BuiltinInterfaces;
 using RosMessageTypes.Geometry;
+using RosMessageTypes.SobitsInterfaces;
 using RosMessageTypes.Std;
 using RosMessageTypes.Tf2;
 using TMPro;
@@ -76,19 +77,29 @@ public static class CollectVerify
               $"HAND strip detail shows the input: '{HandStatusRule.Detail(y)}', '{HandStatusRule.Detail(h)}'");
 
         var p = AssetDatabase.LoadAssetAtPath<RobotProfile>(Asset);
-        Check(p != null && p.collectControls && p.robotNamespace == "yubi_floating" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
+        Check(p != null && p.robotNamespace == "yubi_floating" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
               && p.FirstPersonCamera != null && p.FirstPersonCamera.topicSuffix.StartsWith("head_camera/")
               && p.vlaStatusSuffixes.SequenceEqual(new[] { RosNames.CollectionStatus }),
-              $"End effector only (YUBI) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras, collect {p?.collectControls}");
+              $"End effector only (YUBI) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras");
         var scene = File.ReadAllText("Assets/Scenes/RobotSelectionScene.unity");
         string guid = AssetDatabase.AssetPathToGUID(Asset);
         Check(scene.Contains(guid), "End effector only (YUBI) is on the robot selection screen");
         var en02 = AssetDatabase.LoadAssetAtPath<RobotProfile>(En02Asset);
-        Check(en02 != null && en02.collectControls && en02.robotNamespace == "en02_op_floating" && en02.HasModel
+        Check(en02 != null && en02.robotNamespace == "en02_op_floating" && en02.HasModel
               && en02.modelAtTrackingOrigin && en02.cameras.Length == 3
               && scene.Contains(AssetDatabase.AssetPathToGUID(En02Asset)),
               $"End effector only (EN02-OP) profile on the selection screen: ns {en02?.robotNamespace}, model {en02?.HasModel}");
     }
+
+    // Offline stand-ins for the right hand_retarget status and the recorder / deploy status.
+    static void FeedHand(string input)
+    {
+        var status = Object.FindFirstObjectByType<HandRetargetStatus>();
+        var m = new StringMsg($"{{\"side\":\"right\",\"hand\":\"yubi\",\"backend\":\"rules\",\"mode\":\"\",\"state\":\"tracked\",\"input\":\"{input}\"}}");
+        typeof(HandRetargetStatus).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(status, new object[] { m });
+    }
+    static void FeedStatus(VlaStatusMsg m)
+        => typeof(VlaStatus).GetMethod("OnMessage", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(VlaStatus.Latest ?? Object.FindFirstObjectByType<VlaStatus>(), new object[] { m });
 
     static Button ButtonStarting(string text)
     {
@@ -126,6 +137,28 @@ public static class CollectVerify
         hud.SetCameraLayout(FirstPersonView.LayoutBlocks, save: false);
         yield return Wait(1.0);
 
+        var bar = Object.FindFirstObjectByType<HudBar>();
+        var note = bar.GetComponentsInChildren<TextMeshProUGUI>(true).FirstOrDefault(t => t.text == "No recorder running");
+        if (!Live)
+        {
+            Check(!bar.InputShown && !bar.RecordShown && note != null && note.gameObject.activeSelf,
+                  $"no hand_retarget / recorder: Input {bar.InputShown}, Record {bar.RecordShown}, note {note?.gameObject.activeSelf}");
+            FeedStatus(new VlaStatusMsg { stage = VlaStatusMsg.STAGE_DEPLOY, state = VlaStatusMsg.STATE_STOPPED });
+            yield return Wait(0.2);
+            Check(!bar.RecordShown, "a deploy node's status does not show the record buttons");
+            yield return Wait(VlaStatusRule.StaleS + 0.2);   // an idle recorder never displaces a live deploy status
+            FeedHand("controller");
+            FeedStatus(new VlaStatusMsg { stage = VlaStatusMsg.STAGE_COLLECTION, state = VlaStatusMsg.STATE_STOPPED, task_set = true });
+            yield return Wait(0.2);
+            Check(bar.InputShown && bar.RecordShown && !note.gameObject.activeSelf, "hand_retarget + recorder publish: Input and Record shown");
+        }
+        else
+        {
+            double w0 = EditorApplication.timeSinceStartup;
+            while (EditorApplication.timeSinceStartup - w0 < 15 && !(bar.InputShown && bar.RecordShown)) yield return Wait(0.2);
+            Check(bar.InputShown && bar.RecordShown, "live: hand_retarget + recorder publish, Input and Record shown");
+        }
+
         var input = ButtonStarting("Input:");
         var record = ButtonStarting("● Record");
         var save = ButtonStarting("Save");
@@ -150,7 +183,23 @@ public static class CollectVerify
                   $"blocks in one row, left to right: {order} (hand rows differ by {dy:F3} m)");
         }
         var collect = publisher.GetComponent<CollectControls>();
-        Check(collect != null && Label(input) == "Input: Controller", $"default input: {Label(input)}");
+        // not chosen yet: the switch shows the node's input (live: floating_input:=hand; offline: the fed controller)
+        string nodeInput = Live ? "Input: Hand" : "Input: Controller";
+        Check(collect != null && !collect.Chosen && Label(input) == nodeInput, $"default input: {Label(input)} (node's)");
+        if (Live)
+        {
+            collect.SetInput(TeleopConventions.InputController);   // start the click below from Controller, as offline
+            yield return Wait(0.2);
+        }
+        if (!Live)
+        {
+            FeedHand("hand");
+            yield return Wait(0.2);
+            Check(!collect.Chosen && Label(input) == "Input: Hand" && !PlayerPrefs.HasKey("CollectInput_yubi_floating"),
+                  $"not chosen: the switch shows hand_retarget's own input ({Label(input)})");
+            FeedHand("controller");
+            yield return Wait(0.2);
+        }
         input?.onClick.Invoke();
         yield return Wait(0.2);
         Check(collect.HandInput && Label(input) == "Input: Hand" && PlayerPrefs.GetString("CollectInput_yubi_floating") == "hand",

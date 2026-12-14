@@ -161,9 +161,6 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     // Horizontal field of view (rad) used until camera_info arrives; 0 = FallbackHfov.
     public float defaultHfov;
     public const float FallbackHfov = 1.2f;
-    // Data collection without a robot (sobits_teleop robot_name:=<hand>_floating): the bar gets the Input (controller / hand)
-    // switch and Record / Save / Discard buttons (CollectControls), for hand tracking where no buttons are held.
-    public bool collectControls;
     // The model's base frame is the Quest data frame itself (floating end effectors driven by the headset's own poses,
     // no robot): the model sits at the tracking origin, so the grippers are drawn at the controllers / hands and the
     // head camera at the headset. No recenter and no anchoring (FirstPersonView): the only difference to a robot.
