@@ -92,6 +92,7 @@ public class QuestControllerPublisher : MonoBehaviour
         headChildFrame = Pick(f?.hmd, headChildFrame, TeleopConventions.Hmd);
         leftChildFrame = Pick(f?.left, leftChildFrame, TeleopConventions.LeftController);
         rightChildFrame = Pick(f?.right, rightChildFrame, TeleopConventions.RightController);
+        TrackingCalibration.Configure(profile != null && profile.modelAtTrackingOrigin);   // floating: poses from the operator's spot
     }
 
     static string Pick(string fromProfile, string current, string fallback)
@@ -104,6 +105,7 @@ public class QuestControllerPublisher : MonoBehaviour
 
         // Hand tracking joints + wrist TF ride on the same connection (QuestHandPublisher)
         if (GetComponent<QuestHandPublisher>() == null) gameObject.AddComponent<QuestHandPublisher>();
+        if (GetComponent<TrackingCalibration>() == null) gameObject.AddComponent<TrackingCalibration>();
 
         _confirmedIp = ros.RosIPAddress;  // record what we are already connected to
         RestartRegistrationGate();
@@ -273,6 +275,9 @@ public class QuestControllerPublisher : MonoBehaviour
     _tfHmd.child_frame_id = headChildFrame;
     _tfRight.child_frame_id = rightChildFrame;
     _tfLeft.child_frame_id = leftChildFrame;
+    tmpHead = TrackingCalibration.Apply(tmpHead);   // identity for robots
+    tmpRight = TrackingCalibration.Apply(tmpRight);
+    tmpLeft = TrackingCalibration.Apply(tmpLeft);
     Fill(_tfHmd, tmpHead.position, tmpHead.rotation);
     Fill(_tfRight, tmpRight.position, tmpRight.rotation);
     Fill(_tfLeft, tmpLeft.position, tmpLeft.rotation);

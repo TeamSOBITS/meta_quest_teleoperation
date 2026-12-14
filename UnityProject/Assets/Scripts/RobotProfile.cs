@@ -162,8 +162,8 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     public float defaultHfov;
     public const float FallbackHfov = 1.2f;
     // The model's base frame is the Quest data frame itself (floating end effectors driven by the headset's own poses,
-    // no robot): the model sits at the tracking origin, so the grippers are drawn at the controllers / hands and the
-    // head camera at the headset. No recenter and no anchoring (FirstPersonView): the only difference to a robot.
+    // no robot): base_footprint = the operator's spot at the last recenter (TrackingCalibration: scene start, Meta button
+    // long-press, the bar's Recenter); every pose sent is relative to it and the model hangs there. No anchoring.
     public bool modelAtTrackingOrigin;
 
     // Camera blocks per row in the blocks layout, in camera order (0: automatic, the column count with the largest blocks).

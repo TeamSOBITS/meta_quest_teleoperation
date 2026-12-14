@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR;
+
+/// <summary>
+/// Floating rigs (<see cref="RobotProfile.modelAtTrackingOrigin"/>): base_footprint is the operator's spot at the last
+/// recenter, the head over the floor facing the head's yaw. Every Quest pose sent to ROS (head, controllers, hand
+/// joints, wrists) is relative to it, and the first-person model hangs there. Set when the robot scene starts, on the
+/// Meta button long-press (trackingOriginUpdated) and by the bar's Recenter. Robots keep the raw tracking space.
+/// </summary>
+public class TrackingCalibration : MonoBehaviour
+{
+    // Frames to wait after a request: the head pose of the frame that fired trackingOriginUpdated can predate it.
+    const int SettleFrames = 2;
+
+    public static bool Enabled { get; private set; }
+    // base_footprint in tracking space (the camera's parent: XR Origin / Camera Offset).
+    public static Pose Origin { get; private set; } = Pose.identity;
+    public static int Count { get; private set; }
+    public static event Action Changed;
+
+    static TrackingCalibration _instance;
+    readonly List<XRInputSubsystem> _inputs = new List<XRInputSubsystem>();
+    int _pending = -1;
+
+    public static void Configure(bool enabled)
+    {
+        Enabled = enabled;
+        Origin = Pose.identity;
+        Count = 0;
+    }
+
+    // Ask for a recenter at the head's pose a few frames from now (no-op for robots).
+    public static void Request()
+    {
+        if (Enabled && _instance != null) _instance._pending = SettleFrames;
+    }
+
+    public static Pose Apply(Pose p)
+    {
+        if (!Enabled) return p;
+        var inv = Quaternion.Inverse(Origin.rotation);
+        return new Pose(inv * (p.position - Origin.position), inv * p.rotation);
+    }
+
+    // The operator's spot: the head projected on the floor (y = 0 of the Floor tracking origin), turned to its yaw.
+    public static Pose FromHead(Pose head)
+    {
+        Vector3 f = head.rotation * Vector3.forward;
+        f.y = 0f;
+        if (f.sqrMagnitude < 1e-6f) { f = head.rotation * Vector3.up; f.y = 0f; }   // looking straight up or down
+        var yaw = f.sqrMagnitude < 1e-6f ? Quaternion.identity : Quaternion.LookRotation(f.normalized, Vector3.up);
+        return new Pose(new Vector3(head.position.x, 0f, head.position.z), yaw);
+    }
+
+    // The head in tracking space (FirstPersonView.Head relative to the camera's parent); null without a head.
+    public static Pose? HeadInTrackingSpace()
+    {
+        var head = FirstPersonView.Head;
+        if (head == null) return null;
+        var space = Camera.main != null ? Camera.main.transform.parent : null;
+        if (space == null) return new Pose(head.position, head.rotation);
+        return new Pose(space.InverseTransformPoint(head.position), Quaternion.Inverse(space.rotation) * head.rotation);
+    }
+
+    // Tracking space -> world (the camera's parent), for placing the model root at Origin.
+    public static Pose ToWorld(Pose tracking)
+    {
+        var space = Camera.main != null ? Camera.main.transform.parent : null;
+        if (space == null) return tracking;
+        return new Pose(space.TransformPoint(tracking.position), space.rotation * tracking.rotation);
+    }
+
+    void OnEnable()
+    {
+        _instance = this;
+        SubsystemManager.GetSubsystems(_inputs);
+        foreach (var s in _inputs) s.trackingOriginUpdated += OnTrackingOriginUpdated;
+        Request();
+    }
+
+    void OnDisable()
+    {
+        foreach (var s in _inputs)
+            if (s != null) s.trackingOriginUpdated -= OnTrackingOriginUpdated;
+        if (_instance == this) _instance = null;
+    }
+
+    void OnTrackingOriginUpdated(XRInputSubsystem _) => Request();
+
+    void LateUpdate()
+    {
+        if (_pending < 0 || --_pending > 0) return;
+        _pending = -1;
+        var head = HeadInTrackingSpace();
+        if (head == null) return;
+        Origin = FromHead(head.Value);
+        Count++;
+        DevLog.Log("Calib", $"recenter #{Count}: base_footprint at ({Origin.position.x:F2}, {Origin.position.z:F2}) " +
+                   $"yaw {Origin.rotation.eulerAngles.y:F0}");
+        Changed?.Invoke();
+    }
+}

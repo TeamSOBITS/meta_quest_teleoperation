@@ -131,6 +131,7 @@ public class QuestHandPublisher : MonoBehaviour
             _ros.Publish(side.Topic, side.Empty);
             return false;
         }
+        for (int i = 0; i < JointCount; i++) side.Poses[i] = TrackingCalibration.Apply(side.Poses[i]);   // floating: from the operator's spot
         for (int i = 0; i < JointCount; i++) Fill(side.Full.poses[i], side.Poses[i]);
         _ros.Publish(side.Topic, side.Full);
 

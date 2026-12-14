@@ -131,6 +131,7 @@ public static class CollectVerify
         var model = ModelChecks();
         yield return Wait(0.3);
         if (!Live) PoseChecks(model);   // live, the sim's /tf moves the grippers
+        if (!Live) { var c = CalibrationChecks(model); while (c.MoveNext()) yield return c.Current; }
         if (!Live) HandModelChecks(model);
         // the bar checks below run in the blocks layout (first person hides the bar)
         var hud = Object.FindFirstObjectByType<TeleopHud>();
@@ -183,8 +184,10 @@ public static class CollectVerify
                   $"blocks in one row, left to right: {order} (hand rows differ by {dy:F3} m)");
         }
         var collect = publisher.GetComponent<CollectControls>();
-        // not chosen yet: the switch shows the node's input (live: floating_input:=hand; offline: the fed controller)
-        string nodeInput = Live ? "Input: Hand" : "Input: Controller";
+        // not chosen yet: the switch shows the node's input (live: its status, offline: the fed controller)
+        var nodeStatus = Object.FindFirstObjectByType<HandRetargetStatus>();
+        bool nodeHand = Live ? nodeStatus?.Latest(1)?.input == TeleopConventions.InputHand : false;
+        string nodeInput = nodeHand ? "Input: Hand" : "Input: Controller";
         Check(collect != null && !collect.Chosen && Label(input) == nodeInput, $"default input: {Label(input)} (node's)");
         if (Live)
         {
@@ -369,8 +372,10 @@ public static class CollectVerify
         var fpv = Object.FindFirstObjectByType<FirstPersonView>();
         Check(model != null && fpv != null && GameObject.Find("HUD Bar") == null, "default view: model on, first person (bar hidden)");
         if (model == null) return null;
-        Check(model.Root.localPosition == Vector3.zero && model.Root.localRotation == Quaternion.identity,
-              "model root at the tracking origin (no recenter)");
+        var at = TrackingCalibration.ToWorld(TrackingCalibration.Origin);
+        Check(TrackingCalibration.Enabled && TrackingCalibration.Count >= 1 && Vector3.Distance(model.Root.position, at.position) < 1e-4f
+              && Quaternion.Angle(model.Root.rotation, at.rotation) < 0.01f,
+              $"recentred at scene start: model root at the operator's spot (#{TrackingCalibration.Count})");
         FeedTf(model, new TFMessageMsg(new[]
         {
             Tf("base_footprint", "right_mount_link", 0.4, -0.2, 0.9),   // the drives' base_footprint -> root
@@ -438,6 +443,50 @@ public static class CollectVerify
         var eye = model.Root.TransformPoint(new Vector3(0f, 1.35f, -0.25f));
         var at = model.Root.TransformPoint(new Vector3(0f, 0.9f, 0.4f));
         ShotFrom("collect_ee_offline", eye, Quaternion.LookRotation(at - eye, Vector3.up), 80f);
+    }
+
+    // The Meta button long-press (trackingOriginUpdated, fired here as the subsystem would) and the bar's Recenter: the
+    // operator's spot becomes base_footprint for every pose sent, and the model follows. Robots keep the tracking space.
+    static IEnumerator CalibrationChecks(RobotModel model)
+    {
+        var calib = Object.FindFirstObjectByType<TrackingCalibration>();
+        Check(calib != null, "tracking calibration on the floating rig");
+        if (calib == null || model == null) yield break;
+        var space = Camera.main.transform.parent;
+        var head = new GameObject("Verify head").transform;
+        Pose Place(Vector3 p, float yaw, float pitch)
+        {
+            var q = Quaternion.Euler(pitch, yaw, 0f);
+            head.SetPositionAndRotation(space.TransformPoint(p), space.rotation * q);
+            return new Pose(p, q);
+        }
+        FirstPersonView.HeadOverride = head;
+        int n = TrackingCalibration.Count;
+        var h = Place(new Vector3(1.0f, 1.6f, 0.5f), 90f, 20f);   // standing elsewhere, turned right, looking down
+        typeof(TrackingCalibration).GetMethod("OnTrackingOriginUpdated", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(calib, new object[] { null });
+        yield return Wait(0.3);
+        var o = TrackingCalibration.Origin;
+        Check(TrackingCalibration.Count == n + 1 && Vector3.Distance(o.position, new Vector3(1.0f, 0f, 0.5f)) < 1e-4f
+              && Mathf.Abs(Mathf.DeltaAngle(o.rotation.eulerAngles.y, 90f)) < 0.01f,
+              $"Meta long-press: base_footprint at the head over the floor, its yaw ({o.position}, yaw {o.rotation.eulerAngles.y:F1})");
+        var hh = TrackingCalibration.Apply(h);
+        var hand = TrackingCalibration.Apply(new Pose(h.position + Quaternion.Euler(0f, 90f, 0f) * new Vector3(0.2f, -0.5f, 0.4f), h.rotation));
+        Check(Vector3.Distance(hh.position, new Vector3(0f, 1.6f, 0f)) < 1e-4f && Mathf.Abs(Mathf.DeltaAngle(hh.rotation.eulerAngles.y, 0f)) < 0.01f
+              && Vector3.Distance(hand.position, new Vector3(0.2f, 1.1f, 0.4f)) < 1e-4f,
+              $"poses sent from the operator's spot: head {hh.position}, a hand ahead {hand.position}");
+        var at = TrackingCalibration.ToWorld(o);
+        Check(Vector3.Distance(model.Root.position, at.position) < 1e-4f && Quaternion.Angle(model.Root.rotation, at.rotation) < 0.01f,
+              "the model follows the recenter");
+        Place(new Vector3(-0.5f, 1.5f, 0f), -30f, 0f);
+        Object.FindFirstObjectByType<TeleopHud>().Recenter();
+        yield return Wait(0.3);
+        Check(TrackingCalibration.Count == n + 2 && Vector3.Distance(TrackingCalibration.Origin.position, new Vector3(-0.5f, 0f, 0f)) < 1e-4f,
+              $"the bar's Recenter does the same ({TrackingCalibration.Origin.position})");
+        FirstPersonView.HeadOverride = null;
+        Object.Destroy(head.gameObject);
+        TrackingCalibration.Request();
+        yield return Wait(0.3);
     }
 
     static TransformStampedMsg Tf(string parent, string child, double x, double y, double z)

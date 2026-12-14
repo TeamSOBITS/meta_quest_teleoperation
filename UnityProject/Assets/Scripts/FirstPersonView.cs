@@ -145,6 +145,7 @@ public partial class FirstPersonView : MonoBehaviour
 
         SubsystemManager.GetSubsystems(_inputs);
         foreach (var s in _inputs) s.trackingOriginUpdated += OnTrackingOriginUpdated;
+        TrackingCalibration.Changed += Recenter;
         _model.Updated += OnFirstTf;
 
         Recenter();
@@ -156,6 +157,7 @@ public partial class FirstPersonView : MonoBehaviour
     {
         foreach (var s in _inputs)
             if (s != null) s.trackingOriginUpdated -= OnTrackingOriginUpdated;
+        TrackingCalibration.Changed -= Recenter;
         if (_images != null)
         {
             _images.FrameReady -= OnFrame;
@@ -191,9 +193,9 @@ public partial class FirstPersonView : MonoBehaviour
         var root = _model.Root;
         if (_profile.modelAtTrackingOrigin)
         {
-            // base_footprint = the tracking space this view hangs in (see RobotProfile.modelAtTrackingOrigin)
-            root.localPosition = Vector3.zero;
-            root.localRotation = Quaternion.identity;
+            // base_footprint = the operator's spot at the last recenter (TrackingCalibration), which sets it
+            var at = TrackingCalibration.ToWorld(TrackingCalibration.Origin);
+            root.SetPositionAndRotation(at.position, at.rotation);
             _anchored = false;
             return;
         }

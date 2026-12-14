@@ -182,7 +182,8 @@ public class ViewController : MonoBehaviour
     // First person: put the model back under the headset.
     public void Recenter()
     {
-        if (_fpv != null) _fpv.Recenter();
+        if (TrackingCalibration.Enabled) TrackingCalibration.Request();   // floating: the model and the poses follow
+        else if (_fpv != null) _fpv.Recenter();
     }
 
     // --- Status strip: exists in both camera layouts and is active only while the bar (menu) is
