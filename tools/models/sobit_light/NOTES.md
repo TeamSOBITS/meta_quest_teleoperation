@@ -1,6 +1,6 @@
 # SOBIT LIGHT model inputs
 
-Source: container `jazzy_sobit_sciurus_kachaka_ws`, `~/colcon_ws/src/sobit_light` @ aea64f8. Paths below are relative to `~/colcon_ws/src/` unless noted.
+Source: container `jazzy_sobit_home_2_moveit_ws`, `~/colcon_ws/src/sobit_light` @ c229d4b (xacro `simulator:=gz`; Kachaka casters, docking connector and LiDAR head are their own meshes, body.stl has camera lens windows). Paths below are relative to `~/colcon_ws/src/` unless noted.
 
 ## Files
 - `sobit_light.urdf`: xacro output (command in its header comment). Visual meshes use `scale="0.001"` for all own-package STLs, d405.stl (mm) and `1.0`/none for kachaka STLs and DAEs (metres). Source: the generated URDF.
@@ -8,7 +8,7 @@ Source: container `jazzy_sobit_sciurus_kachaka_ws`, `~/colcon_ws/src/sobit_light
 - `budget.json`: per-mesh triangle targets (own-package keys relative to `meshes/`, same format as `tools/mesh_budget.json`).
 
 ## Launch
-- Sim: `ros2 launch sobit_light_bringup gz_minimal.launch.py enable_tf_prefix:=false headless:=true`
+- Sim: `ros2 launch sobit_light_bringup sim_minimal.launch.py enable_tf_prefix:=false headless:=true` (tools/sim.sh light)
 - Teleop: `ros2 launch sobits_teleop sobits_teleop.launch.py robot_name:=sobit_light device:=quest use_sim_time:=true use_moveit:=true use_servo:=true`
 
 ## Controllers (sobit_light/sobit_light_control/config/gz_controllers.yaml)
@@ -23,7 +23,7 @@ Source: container `jazzy_sobit_sciurus_kachaka_ws`, `~/colcon_ws/src/sobit_light
 Arm joint order as above.
 - servo_ready_pose (button 0): arm [0.0, -1.1, -0.6, 0.0, 0.8, 0.0]; head yaw/pitch [0.0, 0.0]
 - floor_ready_pose (button 1): arm [0.0, -0.5, -0.2, 0.0, 0.7, 0.0]
-- hand_open: hand_joint 0.029 (URDF upper limit); hand_close: hand_joint -0.013
+- hand_open: hand_joint 0.029 (URDF upper limit); hand_close: hand_joint -0.013 (= the descriptor's end_effector states open / close)
 - hand_grip blend open->close speed 0.002 per 50 ms tick; hand_toggle cycle on button 6 (close first, then open)
 - controller_cartesian.arm: end_effector_frame_name `hand_end_effector_link`, target_frame_name `arm_target_link`, controller_frame right_controller_odom, motion_scale 0.35
 - controller_tracking.head: target_frame hmd_odom, head_yaw_joint (yaw, sign 1), head_pitch_joint (pitch, sign 1)

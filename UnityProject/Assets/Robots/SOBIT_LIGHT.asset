@@ -29,7 +29,7 @@ MonoBehaviour:
   - displayName: Head Camera
     topicSuffix: head_camera/color/image_raw/compressed
     raw: 0
-    resolution: {x: 1280, y: 720}
+    resolution: {x: 640, y: 480}
     maxFps: 15
     scale: 1
     flipVertical: 0
