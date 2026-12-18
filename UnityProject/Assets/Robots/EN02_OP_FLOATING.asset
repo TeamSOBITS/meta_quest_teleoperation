@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EN02_OP_FLOATING
   m_EditorClassIdentifier: 
   displayName: End effector only (EN02-OP)
-  picture: {fileID: 0}
+  picture: {fileID: 2800000, guid: 4f3bc188165442788f0420c665b387c8, type: 3}
   robotNamespace: en02_op_floating
   sceneName: TeleopScene
   baseFrame: base_footprint
