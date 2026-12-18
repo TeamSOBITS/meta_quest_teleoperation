@@ -169,11 +169,12 @@ public class QuestControllerPublisher : MonoBehaviour
         if (!RegistrationReady || !controlRobot) return;
         if (!_gateLogged) { _gateLogged = true; Debug.Log("[Publisher] registration gate open"); }
 
+        // Carry the remainder: resetting to 0 sent every 2nd frame at 72 fps (36 Hz, not 60)
         _timeElapsed += Time.deltaTime;
-        if (_timeElapsed > publishFrequency)
+        if (_timeElapsed >= publishFrequency)
         {
             PublishTfJoy();
-            _timeElapsed = 0;
+            _timeElapsed = Mathf.Min(_timeElapsed - publishFrequency, publishFrequency);
         }
     }
 
