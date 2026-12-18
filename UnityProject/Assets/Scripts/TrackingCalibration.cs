@@ -17,6 +17,9 @@ public class TrackingCalibration : MonoBehaviour
     public static bool Enabled { get; private set; }
     // base_footprint in tracking space (the camera's parent: XR Origin / Camera Offset).
     public static Pose Origin { get; private set; } = Pose.identity;
+    // Origin over the last seconds (t = Time.unscaledTimeAsDouble at each change), for poses computed earlier
+    static readonly System.Collections.Generic.List<(double t, Pose o)> _history = new();
+    const double HistoryS = 3.0;
     public static int Count { get; private set; }
     public static event Action Changed;
 
@@ -28,6 +31,7 @@ public class TrackingCalibration : MonoBehaviour
     {
         Enabled = enabled;
         Origin = Pose.identity;
+        _history.Clear();
         Count = 0;
     }
 
@@ -62,7 +66,23 @@ public class TrackingCalibration : MonoBehaviour
         var back = Quaternion.Euler(0f, -yawDeg, 0f);
         // Origin * M^-1, M = T(step) T(pivot) R(yaw) T(-pivot)
         Origin = new Pose(Origin.position + Origin.rotation * (pivot + back * (-pivot - step)), Origin.rotation * back);
+        Remember();
         Changed?.Invoke();
+    }
+
+    static void Remember()
+    {
+        double now = Time.unscaledTimeAsDouble;
+        _history.Add((now, Origin));
+        while (_history.Count > 2 && _history[1].t < now - HistoryS) _history.RemoveAt(0);
+    }
+
+    // Origin as it was at local time t (the newest change at or before t; the oldest kept one before that)
+    public static Pose OriginAt(double t)
+    {
+        for (int i = _history.Count - 1; i >= 0; i--)
+            if (_history[i].t <= t) return _history[i].o;
+        return _history.Count > 0 ? _history[0].o : Origin;
     }
 
     // The operator's spot: the head projected on the floor (y = 0 of the Floor tracking origin), turned to its yaw.
@@ -117,6 +137,8 @@ public class TrackingCalibration : MonoBehaviour
         var head = HeadInTrackingSpace();
         if (head == null) return;
         Origin = FromHead(head.Value);
+        _history.Clear();   // a recenter is a jump: older poses go with the new spot
+        Remember();
         Count++;
         DevLog.Log("Calib", $"recenter #{Count}: base_footprint at ({Origin.position.x:F2}, {Origin.position.z:F2}) " +
                    $"yaw {Origin.rotation.eulerAngles.y:F0}");

@@ -42,7 +42,7 @@ public class RobotModel : MonoBehaviour
         public Quaternion rotation;
         public double stamp = -1.0;   // header stamp (s) of the newest transform
         public bool onRoot;           // parent is the model root (floating rigs: the gripper roots, the head camera)
-        public Pose origin;           // TrackingCalibration.Origin when the pose arrived
+        public Pose origin;           // TrackingCalibration.Origin when the sim computed the pose (OnTf)
     }
 
     class Pin
@@ -132,6 +132,18 @@ public class RobotModel : MonoBehaviour
         ros.Subscribe<TFMessageMsg>(RosNames.Tf, OnTf);
     }
 
+    // Local time minus /tf stamp, as the minimum over the last second (the fastest delivery): maps a pose's stamp to
+    // the local time it was computed at, without the arrival jitter. Follows a sim running slower than real time.
+    readonly System.Collections.Generic.Queue<(double t, double d)> _stampOffsets = new();
+    double StampToLocal(double stamp)
+    {
+        double now = Time.unscaledTimeAsDouble, d = now - stamp, min = d;
+        _stampOffsets.Enqueue((now, d));
+        while (_stampOffsets.Peek().t < now - 1.0) _stampOffsets.Dequeue();
+        foreach (var s in _stampOffsets) min = System.Math.Min(min, s.d);
+        return min;
+    }
+
     void OnTf(TFMessageMsg msg)
     {
         if (this == null || !isActiveAndEnabled) return;
@@ -147,7 +159,8 @@ public class RobotModel : MonoBehaviour
             link.position = t.transform.translation.From<FLU>();
             link.rotation = t.transform.rotation.From<FLU>();
             link.hasPose = true;
-            link.origin = TrackingCalibration.Origin;
+            link.origin = link.onRoot && TrackingCalibration.Enabled && link.stamp >= 0.0
+                ? TrackingCalibration.OriginAt(link.stamp + StampToLocal(link.stamp)) : TrackingCalibration.Origin;
             if (t.header.stamp != null) link.stamp = t.header.stamp.sec + t.header.stamp.nanosec * 1e-9;
             if (_variantOf.TryGetValue(link, out var v) && _active[(int)v.info.side] != v) _pending[(int)v.info.side] = v;
             AcceptedTransforms++;
