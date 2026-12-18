@@ -154,11 +154,11 @@ public partial class FirstPersonView
 
     void Update()
     {
-        if (_badge != null && CameraOn && _cameraIndex >= 0) _badge.Tick(_images, _cameraIndex);
+        if (_badge != null && CameraOn && _cameraIndex >= 0 && _badge.Tick(_images, _cameraIndex)) _card.SetStale(true);
         if (_card != null && CameraOn && Time.unscaledTime >= _nextLink)
         {
             _nextLink = Time.unscaledTime + CameraBadge.RefreshSeconds;
-            _card.SetLink(_health.Current, _health.AgeS, lostLabel: true);
+            _card.SetLink(_health.Current);
         }
     }
 

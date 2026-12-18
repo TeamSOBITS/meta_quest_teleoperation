@@ -110,6 +110,7 @@ public class TeleopHud : MonoBehaviour
         dragger.images = images;
 
         ControllerHints.Create(hudParent);
+        ObstacleGuard.Create(hudParent);
 
         if (Settings.LazyFollow)
             SetLazyFollow(true);

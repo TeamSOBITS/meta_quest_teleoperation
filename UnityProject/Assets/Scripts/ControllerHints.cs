@@ -6,7 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Inputs;
 /// Small labels above the controllers for the first seconds in a robot screen, so the
 /// controller shortcuts are discoverable:
 ///   left:  "Menu button: show/hide menu"
-///   right: "Trigger: drag blocks (layout mode)"
+///   right: "Control off: trigger moves a view, other hand resizes"
 /// The labels face the head and fade out after <see cref="ShowSeconds"/>.
 /// </summary>
 public class ControllerHints : MonoBehaviour
@@ -29,7 +29,7 @@ public class ControllerHints : MonoBehaviour
         hints._head = head;
         hints._start = Time.time;
         hints.Add(modality.leftController, "Menu button: show/hide menu");
-        hints.Add(modality.rightController, "Trigger: drag blocks (layout mode)");
+        hints.Add(modality.rightController, "Control off: trigger moves a view, other hand resizes");
         return hints;
     }
 

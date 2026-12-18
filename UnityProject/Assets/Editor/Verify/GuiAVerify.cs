@@ -264,21 +264,21 @@ public static class GuiAVerify
             Image Outline() => card.transform.Find("Outline").GetComponent<Image>();
             TextMeshProUGUI Conn() => strip.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "Connection");
             Image Dot() => strip.GetComponentsInChildren<Image>(true).First(i => i.name == "Connection Dot");
-            Check(card.Link == LinkHealth.Level.Good && !card.LostLabelShown && Outline().color.a == 0f, "2: good link: no ring tint, no label");
+            Check(card.Link == LinkHealth.Level.Good && !card.Badge.Text.StartsWith("stale") && Outline().color.a == 0f, "2: good link: no ring tint, fps badge");
             cfg.maxFps = 0.2f;
             double t0 = Now; bool degradedSeen = false; Color degradedRing = default; string degradedText = null;
             while (Now - t0 < 1.0) { if (!degradedSeen && card.Link == LinkHealth.Level.Degraded) { degradedSeen = true; degradedRing = Outline().color; degradedText = Conn().text; } yield return Seconds(0.05); }
             yield return Seconds(0.3);   // the strip refreshes at 5 Hz
             Check(degradedSeen && Near(degradedRing, HudTheme.Warn), $"2: maxFps 0.2 -> Degraded within 1 s, ring Warn ({degradedRing})");
             yield return Seconds(Mathf.Max(0.05f, 2.6f - (float)(Now - t0)));
-            Check(card.Link == LinkHealth.Level.Lost && Near(Outline().color, HudTheme.Bad) && card.LostLabelShown && Regex.IsMatch(card.LostLabelText, @"^LAST FRAME \d+\.\d s$"),
-                  $"2: after 2.6 s Lost, ring Bad, label '{card.LostLabelText}'");
+            Check(card.Link == LinkHealth.Level.Lost && Near(Outline().color, HudTheme.Bad) && Regex.IsMatch(card.Badge.Text, @"^stale \d+\.\d s$") && card.View.color == HudTheme.StaleTint,
+                  $"2: after 2.6 s Lost, ring Bad, badge '{card.Badge.Text}', image dimmed");
             Check(Conn().text == "lost" && Near(Conn().color, HudTheme.Bad) && Near(Dot().color, HudTheme.Bad), $"2: status strip shows '{Conn().text}' in Bad");
             Shot("gui_a_link_lost", head.position, Quaternion.LookRotation(card.Rect.position - head.position, Vector3.up), 60f);
             cfg.maxFps = fps0;
             foreach (var w in Until(() => card.Link == LinkHealth.Level.Good, 6)) yield return w;
             yield return Seconds(0.4);
-            Check(card.Link == LinkHealth.Level.Good && !card.LostLabelShown && Outline().color.a == 0f && Conn().text == "link ok", $"2: maxFps restored -> Good again, label hidden, strip '{Conn().text}'");
+            Check(card.Link == LinkHealth.Level.Good && !card.Badge.Text.StartsWith("stale") && card.View.color == Color.white && Outline().color.a == 0f && Conn().text == "link ok", $"2: maxFps restored -> Good again, fps badge, image undimmed, strip '{Conn().text}'");
 
             // Blocks layout: each block's ring from its own age; the first-person extras are gone.
             hud.SetCameraLayout(FirstPersonView.LayoutBlocks, save: false);

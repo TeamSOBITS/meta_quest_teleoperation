@@ -292,7 +292,7 @@ public static class ExperimentsVerify
         yield return Seconds(0.5);
         string txtOff = StripText(strip);
         Log("    strip text (control off): " + txtOff);
-        Check(txtOff.Contains("LAYOUT") && !txtOff.Contains("CONTROL ON"), "3: 'LAYOUT' with control off");
+        Check(txtOff.Contains("EDIT VIEWS") && !txtOff.Contains("CONTROL ON"), "3: 'EDIT VIEWS' with control off");
         Check(txtOff.Contains("fps") && txtOff.Contains("Hz"), "3: 'fps' and 'Hz' present");
         var head = FirstPersonView.Head;
         {

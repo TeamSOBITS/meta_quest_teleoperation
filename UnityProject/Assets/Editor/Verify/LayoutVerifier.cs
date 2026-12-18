@@ -157,9 +157,9 @@ public static class LayoutVerifier
             // Step 1: header, back button, camera feed states.
             var bar = GameObject.Find("HUD Bar");
             var joyLabel = bar.transform.Find("Joy State/Label").GetComponent<TMPro.TextMeshProUGUI>();
-            Check(joyLabel.text == "CONTROL ON", $"{robot}: bar shows JOY ON while Joy is published");
+            Check(joyLabel.text == "CONTROL ON · VIEWS LOCKED", $"{robot}: bar shows CONTROL ON · VIEWS LOCKED while Joy is published");
             publisher.controlRobot = false; yield return Frames(3);
-            Check(joyLabel.text == "LAYOUT MODE", $"{robot}: bar shows LAYOUT MODE when Joy is off");
+            Check(joyLabel.text == "ROBOT PAUSED · EDIT VIEWS", $"{robot}: bar shows ROBOT PAUSED · EDIT VIEWS when Joy is off");
             publisher.controlRobot = true; yield return Frames(3);
             Check(bar.GetComponentsInChildren<UnityEngine.UI.Button>().Any(b => b.name.Contains("Robots")), $"{robot}: bar has a Back to robots button");
             Check(bar.transform.Find("Robot").GetComponent<TMPro.TextMeshProUGUI>().text == profile.displayName, $"{robot}: bar shows the robot name");

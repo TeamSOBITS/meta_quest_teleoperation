@@ -327,7 +327,7 @@ public partial class StatusStrip : MonoBehaviour
         var pc = control ? HudTheme.Bad : HudTheme.Muted;
         _pill.color = control ? HudTheme.PillBackground(pc, strong: true) : Color.clear;
         _pillText.color = pc;
-        _pillText.text = control ? "CONTROL ON" : "LAYOUT";
+        _pillText.text = control ? "CONTROL ON" : "EDIT VIEWS";
 
         float age = _link.AgeS;
         double last = _images != null ? _images.LastFrameTime(_cameraIndex) : -1.0;

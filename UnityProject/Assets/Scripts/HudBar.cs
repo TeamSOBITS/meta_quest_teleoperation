@@ -53,7 +53,8 @@ public partial class HudBar : MonoBehaviour
     // size grows the bar (and its columns) with it instead of wrapping labels.
     static float BuiltScale => CompactScale * HudTheme.FontScale;
 
-    const string JoyOnText = "CONTROL ON", JoyOffText = "LAYOUT MODE";
+    // Views move / resize only with control off: arranging them must not move the robot into something.
+    const string JoyOnText = "CONTROL ON · VIEWS LOCKED", JoyOffText = "ROBOT PAUSED · EDIT VIEWS";
 
     ImageSubscriber _images;
     readonly System.Collections.Generic.List<(CameraPanel panel, Toggle toggle)> _cameraToggles = new();
