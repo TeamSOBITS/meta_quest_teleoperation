@@ -20,7 +20,10 @@ public partial class FirstPersonView
     const double DelayWindowS = 3.0, DelayFitEveryS = 1.0;
     const float DelayMinTurnDeg = 5f, DelayMaxFitDeg = 2f, DelaySmoothing = 0.3f;
 
-    struct StampedPose { public double t; public Vector3 p; public Quaternion q; }
+    // o: TrackingCalibration.Origin when the pose arrived (floating rigs: the joystick moves it)
+    struct StampedPose { public double t; public Vector3 p; public Quaternion q; public Pose o; }
+    // The shown frame's quad (root-local) and the Origin it was placed under
+    Vector3 _quadP; Quaternion _quadQ = Quaternion.identity; Pose _quadOrigin; bool _quadPlaced;
     readonly List<StampedPose> _camPoses = new List<StampedPose>();    // t = /tf stamp
     readonly List<StampedPose> _headPoses = new List<StampedPose>();   // t = Time.unscaledTime
     readonly List<StampedPose> _shownPoses = new List<StampedPose>();  // t = shown at, q = the frame's camera
@@ -47,7 +50,8 @@ public partial class FirstPersonView
         double stamp = _model.PoseStamp(_camFrame);
         if (stamp >= 0.0 && (_camPoses.Count == 0 || stamp > _camPoses[_camPoses.Count - 1].t))
             Push(_camPoses, new StampedPose { t = stamp, p = root.InverseTransformPoint(_camFrame.position),
-                                              q = Quaternion.Inverse(root.rotation) * _camFrame.rotation });
+                                              q = Quaternion.Inverse(root.rotation) * _camFrame.rotation,
+                                              o = TrackingCalibration.Origin });
         var head = Head;
         if (head != null && (_headPoses.Count == 0 || Time.unscaledTimeAsDouble - _headPoses[_headPoses.Count - 1].t >= HeadSampleS))
             Push(_headPoses, new StampedPose { t = Time.unscaledTimeAsDouble, p = root.InverseTransformPoint(head.position),
@@ -57,6 +61,7 @@ public partial class FirstPersonView
             _framePending = false;
             PlaceQuadAt(_pendingStamp);
         }
+        FollowLocomotion();
     }
 
     static void Push(List<StampedPose> list, StampedPose s)
@@ -89,9 +94,24 @@ public partial class FirstPersonView
             at = Interpolate(_camPoses, stamp);
             StampMatched++;
         }
-        _canvasRt.localPosition = at.p + at.q * new Vector3(LeftEyeShift, 0f, QuadDistance);
-        _canvasRt.localRotation = at.q;
+        _quadP = at.p + at.q * new Vector3(LeftEyeShift, 0f, QuadDistance);
+        _quadQ = at.q;
+        _quadOrigin = at.o;
+        _quadPlaced = true;
+        _canvasRt.localPosition = _quadP;
+        _canvasRt.localRotation = _quadQ;
         if (_profile.modelAtTrackingOrigin) EstimateDelay(at.q);
+    }
+
+    // Joystick locomotion moves the model root (Origin) every display frame, but frames come at the camera rate: the
+    // shown frame is carried with the operator since its capture, so it does not slide with the world and snap back.
+    void FollowLocomotion()
+    {
+        if (!_quadPlaced || !_profile.modelAtTrackingOrigin || !TrackingCalibration.Enabled) return;
+        var now = TrackingCalibration.Origin;
+        var inv = Quaternion.Inverse(now.rotation);
+        _canvasRt.localPosition = inv * (_quadOrigin.position + _quadOrigin.rotation * _quadP - now.position);
+        _canvasRt.localRotation = inv * _quadOrigin.rotation * _quadQ;
     }
 
     static StampedPose Interpolate(List<StampedPose> list, double t)
@@ -102,7 +122,7 @@ public partial class FirstPersonView
             if (list[i].t < t) continue;
             var a = list[i - 1]; var b = list[i];
             float u = b.t > a.t ? (float)((t - a.t) / (b.t - a.t)) : 1f;
-            return new StampedPose { t = t, p = Vector3.Lerp(a.p, b.p, u), q = Quaternion.Slerp(a.q, b.q, u) };
+            return new StampedPose { t = t, p = Vector3.Lerp(a.p, b.p, u), q = Quaternion.Slerp(a.q, b.q, u), o = b.o };
         }
         return list[list.Count - 1];
     }
