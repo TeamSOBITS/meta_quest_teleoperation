@@ -26,7 +26,7 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 /// </summary>
 public class CameraCard : MonoBehaviour
 {
-    public const float NameScale = 0.7f;   // camera name = the title font x this (smaller than the ROS IP line)
+    public const float NameScale = 0.7f, NameMinScale = 0.35f, NameFullAtScale = 1.4f;   // camera name = the title font x this (smaller than the ROS IP line)
     /// <summary>Sizes in mm. <see cref="Block"/> is the camera blocks' look at a scale (1 = block distance).</summary>
     public struct Style
     {
@@ -35,6 +35,7 @@ public class CameraCard : MonoBehaviour
         public float NameFontMm, NameGapMm;
         public float NameHeightMm;               // 0 = as high as the wrapped name needs
         public float NameRaiseMm;                // moves the name up inside its slot
+        public float NameRefViewMm;              // view height at which the name has NameFontMm; smaller views shrink it (0 = fixed)
         public bool NameFullWidth;               // name as wide as the card instead of the view
         public bool NameCompact;                 // muted, one line, shrinks to fit (hand cards)
         public string WaitingText;
@@ -50,6 +51,7 @@ public class CameraCard : MonoBehaviour
             OutlineMm = HudTheme.CardOutlineMargin * scale,
             NameFontMm = HudTheme.TitleFont * NameScale * HudUi.MmPerMetre * scale,
             NameGapMm = HudTheme.LabelGap * HudUi.MmPerMetre * scale,
+            NameRefViewMm = HudTheme.ViewHeight * NameFullAtScale * HudUi.MmPerMetre * scale,
             WaitingText = "Waiting",
             WaitingFontMm = HudTheme.BodyFont * HudUi.MmPerMetre * scale,
             WaitingInsetMm = HudTheme.BodyFont * HudUi.MmPerMetre * scale,
@@ -160,6 +162,13 @@ public class CameraCard : MonoBehaviour
     {
         float nameH = NameHeight(viewW), topicH = TopicHeight(viewW);
         float pad = _style.PadMm, gap = _style.NameGapMm;
+        if (_style.NameRefViewMm > 0f)
+        {
+            // Name in proportion to the view: full size at NameFullAtScale x the default block, down to NameMinScale.
+            float font = _style.NameFontMm * Mathf.Clamp(viewH / _style.NameRefViewMm, NameMinScale, 1f);
+            _name.fontSize = font;
+            if (_name.enableAutoSizing) { _name.fontSizeMax = font; _name.fontSizeMin = font * CompactNameMinRatio; }
+        }
         float below = viewH / 2f + (_topic != null ? gap + topicH : 0f) + pad;
         float above = pad + nameH + gap + viewH / 2f;
         return new Metrics { Width = viewW + 2f * pad, Height = above + below, AboveViewCentre = above, BelowViewCentre = below };
