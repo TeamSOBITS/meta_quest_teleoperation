@@ -79,4 +79,5 @@ MonoBehaviour:
   handVariants: []
   defaultHfov: 1.92
   modelAtTrackingOrigin: 1
+  firstPersonImageDistanceM: 0.6
   blockColumns: 3

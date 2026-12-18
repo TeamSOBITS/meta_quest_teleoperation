@@ -166,6 +166,10 @@ public class RobotProfile : ScriptableObject, ISerializationCallbackReceiver
     // long-press, the bar's Recenter); every pose sent is relative to it and the model hangs there. No anchoring.
     public bool modelAtTrackingOrigin;
 
+    // First-person image distance (m, 0 = 1.5 m). A mono head image is seen by both eyes on one plane: things at
+    // that distance line up with the model, nearer ones show about IPD/2 x (1/d - 1/distance) rad off per eye.
+    public float firstPersonImageDistanceM;
+
     // Camera blocks per row in the blocks layout, in camera order (0: automatic, the column count with the largest blocks).
     public int blockColumns;
 

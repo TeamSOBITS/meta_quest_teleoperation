@@ -32,10 +32,13 @@ public partial class FirstPersonView : MonoBehaviour
 {
     public const string LayoutBlocks = "blocks", LayoutFirstPerson = "firstperson";
     // Distance of the image quad from the camera frame (metres).
-    const float QuadDistance = 1.5f;
+    const float DefaultQuadDistance = 1.5f;
+    // The profile's firstPersonImageDistanceM when set: a mono image lines up with the model for both eyes only at
+    // its own distance, so the hands-only profiles put it at arm's length.
+    float QuadDistance => _profile != null && _profile.firstPersonImageDistanceM > 0f ? _profile.firstPersonImageDistanceM : DefaultQuadDistance;
     const float NearClip = 0.1f;
     // The camera blocks' card (CameraCard.Style.Block) shrinks with the distance ratio quad / block distance.
-    const float CardScale = QuadDistance / HudTheme.ReferenceDistance;
+    float CardScale => QuadDistance / HudTheme.ReferenceDistance;
     const float WaitingFontRatio = 3f / CameraCard.NameScale;   // "Waiting for head camera": 3x the title font
     const float LogSeconds = 5f;
 
