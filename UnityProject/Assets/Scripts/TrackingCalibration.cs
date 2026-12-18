@@ -44,6 +44,20 @@ public class TrackingCalibration : MonoBehaviour
         return new Pose(inv * (p.position - Origin.position), inv * p.rotation);
     }
 
+    // Joystick locomotion (FloatingLocomotion): the operator steps by `step` (m, in base_footprint's frame) and turns
+    // by `yawDeg` (+ = right) about the head. Origin moves the other way, so every pose sent moves with the operator.
+    public static void Move(Vector3 step, float yawDeg)
+    {
+        if (!Enabled || (step == Vector3.zero && yawDeg == 0f)) return;
+        var head = HeadInTrackingSpace();
+        Vector3 pivot = head != null ? Apply(head.Value).position : Vector3.zero;
+        pivot.y = 0f;
+        var back = Quaternion.Euler(0f, -yawDeg, 0f);
+        // Origin * M^-1, M = T(step) T(pivot) R(yaw) T(-pivot)
+        Origin = new Pose(Origin.position + Origin.rotation * (pivot + back * (-pivot - step)), Origin.rotation * back);
+        Changed?.Invoke();
+    }
+
     // The operator's spot: the head projected on the floor (y = 0 of the Floor tracking origin), turned to its yaw.
     public static Pose FromHead(Pose head)
     {

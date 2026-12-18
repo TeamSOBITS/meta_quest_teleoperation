@@ -57,6 +57,19 @@ public static class HandTeleopVerify
 
     static void StaticChecks()
     {
+        var (fwd, _) = FloatingLocomotion.Step(new Vector2(0f, 1f), 0f, Vector2.zero, 0f, 1f);
+        var (_, turn) = FloatingLocomotion.Step(Vector2.zero, 0f, new Vector2(1f, 0f), 0f, 1f);
+        var (held, heldYaw) = FloatingLocomotion.Step(new Vector2(0f, 1f), 1f, new Vector2(1f, 0f), 1f, 1f);
+        var (dead, _) = FloatingLocomotion.Step(new Vector2(0.1f, 0f), 0f, Vector2.zero, 0f, 1f);
+        Check((fwd - new Vector3(0f, 0f, FloatingLocomotion.SpeedMps)).magnitude < 1e-4f && Mathf.Abs(turn - FloatingLocomotion.TurnDegPs) < 1e-3f
+              && held == Vector3.zero && heldYaw == 0f && dead == Vector3.zero,
+              $"FloatingLocomotion.Step: left stick forward {fwd}, right stick right turns {turn} deg/s, trigger held / deadzone stop");
+        TrackingCalibration.Configure(true);
+        TrackingCalibration.Move(new Vector3(0f, 0f, 1f), 90f);
+        var moved = TrackingCalibration.Apply(new Pose(Vector3.zero, Quaternion.identity));
+        TrackingCalibration.Configure(false);
+        Check((moved.position - new Vector3(0f, 0f, 1f)).magnitude < 1e-4f && Quaternion.Angle(moved.rotation, Quaternion.Euler(0f, 90f, 0f)) < 0.01f,
+              $"TrackingCalibration.Move: 1 m forward + 90 deg right puts the spot at {moved.position}, yaw {moved.rotation.eulerAngles.y:F1}");
         Check(HandStatusRule.Label(0, HandStatusRule.Tracked) == "L tracking" && HandStatusRule.Label(1, HandStatusRule.Lost) == "R HOLD"
               && HandStatusRule.Label(1, HandStatusRule.Waiting) == "R no hand", "HandStatusRule.Label tracking / HOLD / no hand");
         var d = new HandRetargetStatus.Data { hand = "en02_op", backend = "dex", mode = "3finger", state = "tracked" };

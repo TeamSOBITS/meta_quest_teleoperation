@@ -111,6 +111,7 @@ public class TeleopHud : MonoBehaviour
 
         ControllerHints.Create(hudParent);
         ObstacleGuard.Create(hudParent);
+        FloatingLocomotion.Create(hudParent);
 
         if (Settings.LazyFollow)
             SetLazyFollow(true);
