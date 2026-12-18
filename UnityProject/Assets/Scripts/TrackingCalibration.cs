@@ -77,12 +77,24 @@ public class TrackingCalibration : MonoBehaviour
         while (_history.Count > 2 && _history[1].t < now - HistoryS) _history.RemoveAt(0);
     }
 
-    // Origin as it was at local time t (the newest change at or before t; the oldest kept one before that)
+    // Origin as it was at local time t, interpolated between the kept changes (it changes every display frame while
+    // the stick is held: picking one entry would jitter by a frame's step); the oldest / newest outside them.
     public static Pose OriginAt(double t)
     {
-        for (int i = _history.Count - 1; i >= 0; i--)
-            if (_history[i].t <= t) return _history[i].o;
-        return _history.Count > 0 ? _history[0].o : Origin;
+        int n = _history.Count;
+        if (n == 0) return Origin;
+        if (t >= _history[n - 1].t) return _history[n - 1].o;
+        for (int i = n - 1; i > 0; i--)
+        {
+            var (ta, a) = _history[i - 1];
+            var (tb, b) = _history[i];
+            if (ta > t) continue;
+            // a held stick moves Origin every frame; a gap longer than a few frames is a standstill, not a ramp
+            if (tb - ta > 0.1) return a;
+            float u = (float)((t - ta) / (tb - ta));
+            return new Pose(Vector3.Lerp(a.position, b.position, u), Quaternion.Slerp(a.rotation, b.rotation, u));
+        }
+        return _history[0].o;
     }
 
     // The operator's spot: the head projected on the floor (y = 0 of the Floor tracking origin), turned to its yaw.

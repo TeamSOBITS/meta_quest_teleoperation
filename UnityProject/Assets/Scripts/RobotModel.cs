@@ -41,8 +41,9 @@ public class RobotModel : MonoBehaviour
         public Vector3 position;
         public Quaternion rotation;
         public double stamp = -1.0;   // header stamp (s) of the newest transform
-        public bool onRoot;           // parent is the model root (floating rigs: the gripper roots, the head camera)
+        public bool onRoot;           // parent is the model root or base_footprint (floating rigs: gripper roots, head camera)
         public Pose origin;           // TrackingCalibration.Origin when the sim computed the pose (OnTf)
+        public Pose shown; public bool hasShown;   // onRoot: the drawn pose in tracking space (low-passed)
     }
 
     class Pin
@@ -97,6 +98,10 @@ public class RobotModel : MonoBehaviour
 
     // Creates the model from the profile's prefab under `parent` and starts following /tf.
     // Returns null (after logging) when the robot has no model.
+    // Debug A/B (FloatingLocomotion's debug topic): roots shown as received, without the locomotion carry
+    public static bool DebugNoCarry;
+    const float RootFilterS = 0.03f;
+
     public static RobotModel Create(RobotProfile profile, Transform parent)
     {
         if (profile == null || profile.modelPrefab == null)
@@ -125,7 +130,8 @@ public class RobotModel : MonoBehaviour
         if (_links.Count == 0)
             Debug.LogWarning($"FPV: model {name} has no RobotLink components; nothing will move");
         foreach (var l in _links.Values)
-            l.onRoot = !l.info.isRoot && _links.TryGetValue(l.info.parentFrame ?? "", out var p) && p.info.isRoot;
+            l.onRoot = !l.info.isRoot && _links.TryGetValue(l.info.parentFrame ?? "", out var p)
+                       && (p.info.isRoot || p.info.frame == "base_footprint");   // floating rigs: world -> base_footprint (identity)
 
         _windowStart = Time.unscaledTime;
         var ros = ROSConnection.GetOrCreateInstance();
@@ -183,14 +189,20 @@ public class RobotModel : MonoBehaviour
         foreach (var link in _links.Values)
         {
             if (!link.hasPose) continue;
-            if (link.onRoot && TrackingCalibration.Enabled)
+            if (link.onRoot && TrackingCalibration.Enabled && !DebugNoCarry)
             {
                 // Joystick locomotion moves the root every display frame, /tf comes slower: carry the pose with the
                 // operator since it arrived, so it does not slide with the root and snap back at the next message.
+                // In tracking space the pose is origin * pose; a short low-pass takes out the timing noise left by
+                // mapping sim stamps to local time (sim steps are not wall-clock regular)
+                var target = new Pose(link.origin.position + link.origin.rotation * link.position, link.origin.rotation * link.rotation);
+                float a = link.hasShown ? 1f - Mathf.Exp(-Time.unscaledDeltaTime / RootFilterS) : 1f;
+                link.shown = new Pose(Vector3.Lerp(link.shown.position, target.position, a), Quaternion.Slerp(link.shown.rotation, target.rotation, a));
+                link.hasShown = true;
                 var o = TrackingCalibration.Origin;
                 var inv = Quaternion.Inverse(o.rotation);
-                link.transform.localPosition = inv * (link.origin.position + link.origin.rotation * link.position - o.position);
-                link.transform.localRotation = inv * link.origin.rotation * link.rotation;
+                link.transform.localPosition = inv * (link.shown.position - o.position);
+                link.transform.localRotation = inv * link.shown.rotation;
                 continue;
             }
             link.transform.localPosition = link.position;
