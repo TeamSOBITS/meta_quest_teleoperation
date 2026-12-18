@@ -41,6 +41,8 @@ public class RobotModel : MonoBehaviour
         public Vector3 position;
         public Quaternion rotation;
         public double stamp = -1.0;   // header stamp (s) of the newest transform
+        public bool onRoot;           // parent is the model root (floating rigs: the gripper roots, the head camera)
+        public Pose origin;           // TrackingCalibration.Origin when the pose arrived
     }
 
     class Pin
@@ -122,6 +124,8 @@ public class RobotModel : MonoBehaviour
         }
         if (_links.Count == 0)
             Debug.LogWarning($"FPV: model {name} has no RobotLink components; nothing will move");
+        foreach (var l in _links.Values)
+            l.onRoot = !l.info.isRoot && _links.TryGetValue(l.info.parentFrame ?? "", out var p) && p.info.isRoot;
 
         _windowStart = Time.unscaledTime;
         var ros = ROSConnection.GetOrCreateInstance();
@@ -143,6 +147,7 @@ public class RobotModel : MonoBehaviour
             link.position = t.transform.translation.From<FLU>();
             link.rotation = t.transform.rotation.From<FLU>();
             link.hasPose = true;
+            link.origin = TrackingCalibration.Origin;
             if (t.header.stamp != null) link.stamp = t.header.stamp.sec + t.header.stamp.nanosec * 1e-9;
             if (_variantOf.TryGetValue(link, out var v) && _active[(int)v.info.side] != v) _pending[(int)v.info.side] = v;
             AcceptedTransforms++;
@@ -165,6 +170,16 @@ public class RobotModel : MonoBehaviour
         foreach (var link in _links.Values)
         {
             if (!link.hasPose) continue;
+            if (link.onRoot && TrackingCalibration.Enabled)
+            {
+                // Joystick locomotion moves the root every display frame, /tf comes slower: carry the pose with the
+                // operator since it arrived, so it does not slide with the root and snap back at the next message.
+                var o = TrackingCalibration.Origin;
+                var inv = Quaternion.Inverse(o.rotation);
+                link.transform.localPosition = inv * (link.origin.position + link.origin.rotation * link.position - o.position);
+                link.transform.localRotation = inv * link.origin.rotation * link.rotation;
+                continue;
+            }
             link.transform.localPosition = link.position;
             link.transform.localRotation = link.rotation;
         }

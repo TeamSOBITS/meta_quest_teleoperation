@@ -44,13 +44,20 @@ public class TrackingCalibration : MonoBehaviour
         return new Pose(inv * (p.position - Origin.position), inv * p.rotation);
     }
 
-    // Joystick locomotion (FloatingLocomotion): the operator steps by `step` (m, in base_footprint's frame) and turns
-    // by `yawDeg` (+ = right) about the head. Origin moves the other way, so every pose sent moves with the operator.
+    // Joystick locomotion (FloatingLocomotion): the operator steps by `step` (m; +z forward = where the head faces,
+    // +x right) and turns by `yawDeg` (+ = right) about the head. Origin moves the other way, so every pose sent moves
+    // with the operator.
     public static void Move(Vector3 step, float yawDeg)
     {
         if (!Enabled || (step == Vector3.zero && yawDeg == 0f)) return;
         var head = HeadInTrackingSpace();
-        Vector3 pivot = head != null ? Apply(head.Value).position : Vector3.zero;
+        Vector3 pivot = Vector3.zero;
+        if (head != null)
+        {
+            var rel = Apply(head.Value);
+            pivot = rel.position;
+            step = FromHead(rel).rotation * step;   // the head's yaw in base_footprint's frame
+        }
         pivot.y = 0f;
         var back = Quaternion.Euler(0f, -yawDeg, 0f);
         // Origin * M^-1, M = T(step) T(pivot) R(yaw) T(-pivot)
