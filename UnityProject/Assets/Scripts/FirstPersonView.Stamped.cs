@@ -103,15 +103,22 @@ public partial class FirstPersonView
         if (_profile.modelAtTrackingOrigin) EstimateDelay(at.q);
     }
 
-    // Joystick locomotion moves the model root (Origin) every display frame, but frames come at the camera rate: the
-    // shown frame is carried with the operator since its capture, so it does not slide with the world and snap back.
+    // Floating rigs: joystick locomotion moves the model root (Origin) every display frame, frames come at the camera
+    // rate: the shown frame's rotation is carried with the operator since its capture (no slide and snap back).
+    // Position: on the current head, every display frame. The camera trails the head by a varying lag while the
+    // operator moves, so frames placed at the camera's position jitter back and forth along the motion; rotation stays
+    // world-stable (depth independent).
     void FollowLocomotion()
     {
         if (!_quadPlaced || !_profile.modelAtTrackingOrigin || !TrackingCalibration.Enabled) return;
         var now = TrackingCalibration.Origin;
         var inv = Quaternion.Inverse(now.rotation);
-        _canvasRt.localPosition = inv * (_quadOrigin.position + _quadOrigin.rotation * _quadP - now.position);
-        _canvasRt.localRotation = inv * _quadOrigin.rotation * _quadQ;
+        var q = inv * _quadOrigin.rotation * _quadQ;
+        var head = Head;
+        _canvasRt.localRotation = q;
+        _canvasRt.localPosition = head != null
+            ? _model.Root.InverseTransformPoint(head.position) + q * new Vector3(LeftEyeShift, 0f, QuadDistance)
+            : inv * (_quadOrigin.position + _quadOrigin.rotation * _quadP - now.position);
     }
 
     static StampedPose Interpolate(List<StampedPose> list, double t)
