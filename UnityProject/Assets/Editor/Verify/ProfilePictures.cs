@@ -1,6 +1,6 @@
 // Renders a robot model's selection-card picture: 3/4 perspective view, transparent background, to SHOTS_DIR.
 // Env: VERIFY_ROBOT (prefab name, default YUBI_FLOATING), SHOTS_DIR (default /tmp/shots), PIC_YAW / PIC_PITCH (deg),
-// PIC_HIDE (renderers whose hierarchy path contains it are hidden, default "left": one hand fills the card).
+// PIC_HIDE (side whose links are hidden, default "left": one hand fills the card).
 // Run: tools/verify.sh --suite ProfilePictures   (copy the PNG to Assets/UI/RobotSelection and set the profile's picture)
 using System.IO;
 using UnityEditor;
@@ -24,11 +24,13 @@ public static class ProfilePictures
             System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : fallback;
     }
 
-    static string Path(Transform t)
+    // A link of that side: some ancestor is named <side>_... or hand_<side>_... (YUBI's right hand has a
+    // right_left_finger, so a plain substring match would hide one of its fingers).
+    static bool OnSide(Transform t, string side)
     {
-        string p = t.name;
-        for (var a = t.parent; a != null; a = a.parent) p = a.name + "/" + p;
-        return p;
+        for (var a = t; a != null; a = a.parent)
+            if (a.name.StartsWith(side + "_") || a.name.StartsWith("hand_" + side + "_")) return true;
+        return false;
     }
 
     static void Go()
@@ -54,7 +56,7 @@ public static class ProfilePictures
         Bounds b = default; bool first = true;
         foreach (var r in robot.GetComponentsInChildren<Renderer>())
         {
-            if (hide.Length > 0 && Path(r.transform).Contains(hide)) { r.enabled = false; continue; }
+            if (hide.Length > 0 && OnSide(r.transform, hide)) { r.enabled = false; continue; }
             if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds);
         }
         Debug.Log("PICTURES: " + name + " bounds " + b);
@@ -64,7 +66,10 @@ public static class ProfilePictures
         cam.fieldOfView = 25f; cam.nearClipPlane = 0.01f; cam.farClipPlane = 50f;
         cam.aspect = (float)W / H;
         // Front 3/4 view (yaw about up, pitch down), distance fitting the bounding sphere.
-        var rot = Quaternion.Euler(Env("PIC_PITCH", 22f), Env("PIC_YAW", 150f), 0);
+        // Per-model view: the fingers toward the viewer, both visible.
+        Vector2 view = name == "YUBI_FLOATING" ? new Vector2(200f, 25f)
+                     : name == "EN02_OP_FLOATING" ? new Vector2(300f, 25f) : new Vector2(150f, 22f);
+        var rot = Quaternion.Euler(Env("PIC_PITCH", view.y), Env("PIC_YAW", view.x), 0);
         float radius = b.extents.magnitude;
         float dist = radius / Mathf.Sin(Mathf.Deg2Rad * cam.fieldOfView * 0.5f) * 0.95f;
         cam.transform.rotation = rot;
