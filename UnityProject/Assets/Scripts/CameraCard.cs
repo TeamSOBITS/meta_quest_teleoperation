@@ -259,6 +259,8 @@ public class CameraCard : MonoBehaviour
             rt.anchoredPosition = Vector2.zero;
         }
         _lostBg.gameObject.SetActive(lost);
+        // One message at a time: before the first frame "NO CONNECTION" replaces "Waiting for ...".
+        if (!HasFrame) Waiting.gameObject.SetActive(!lost);
         if (!lost) return;
         _lostText.text = ageS >= 0f ? $"LAST FRAME {ageS:F1} s" : "NO CONNECTION";
         var size = _lostText.GetPreferredValues(_lostText.text);
