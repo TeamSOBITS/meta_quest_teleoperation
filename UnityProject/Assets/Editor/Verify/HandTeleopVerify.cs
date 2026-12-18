@@ -245,6 +245,15 @@ public static class HandTeleopVerify
         yield return Wait(0.3);
         HandShot("hand_ghost_left_en02", model, "left");
         Shot("hand_fp_view", FirstPersonView.Head.position, FirstPersonView.Head.position + FirstPersonView.Head.forward, 90f);
+        foreach (var card in Object.FindObjectsByType<CameraCard>(FindObjectsSortMode.None))
+        {
+            var n = card.NameLabel;
+            float h = n.fontSize * n.transform.lossyScale.y;   // world metres
+            float d = Vector3.Distance(FirstPersonView.Head.position, n.transform.position);
+            Debug.Log($"[Verify] name '{card.name}': {h * 1000f:F1} mm at {d:F2} m = {Mathf.Rad2Deg * h / Mathf.Max(d, 0.01f):F2} deg");
+            if (card.name.StartsWith("Hand Cam") && card.gameObject.activeInHierarchy)
+                Shot("hand_cam_card_" + card.name.Substring(9).Replace(' ', '_'), FirstPersonView.Head.position, card.transform.position, 70f);
+        }
 
         // (d) status stops: ghost and group go
         HandGhost.DebugSource = (side, poses) => false;

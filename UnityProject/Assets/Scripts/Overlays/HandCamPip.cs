@@ -16,9 +16,9 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 public class HandCamPip : MonoBehaviour
 {
     const float CardWidthM = 0.22f, OutboardM = 0.28f, BelowHandM = 0.05f;
-    // Label a bit smaller than the head camera name at its distance (that one is ~14 mm at 0.6 m)
-    const float PaddingMm = 8f, RadiusMm = 14f, LabelMm = 10f;
-    const float LabelHeightRatio = 1.2f, WaitingFontRatio = 1.5f;   // of LabelMm
+    // Label about half the head camera name as seen (YUBI: that one ~14 mm at 0.6 m, these cards ~0.5 m away)
+    const float PaddingMm = 8f, RadiusMm = 14f, LabelMm = 6f;
+    const float LabelHeightRatio = 1.2f, WaitingFontRatio = 2.5f;   // of LabelMm
     const int SortingOrderBelowHud = 5;
 
     class Card
