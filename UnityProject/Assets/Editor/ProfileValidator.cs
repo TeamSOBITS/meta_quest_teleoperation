@@ -41,7 +41,7 @@ public static class ProfileValidator
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var p = AssetDatabase.LoadAssetAtPath<RobotProfile>(path);
                 string n = p.name;
-                // Collection-only profiles (no robot: End effector only) have no model to check against.
+                // Collection-only profiles (no robot: hands only) have no model to check against.
                 Check(p.HasModel, $"{n}: has a model prefab");
                 if (!p.HasModel) continue;
                 var links = new HashSet<string>(p.modelPrefab.GetComponentsInChildren<RobotLink>(true).Select(l => l.frame));

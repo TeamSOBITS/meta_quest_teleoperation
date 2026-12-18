@@ -10,10 +10,13 @@ using UnityEngine.UI;
 ///
 ///                         Choose a robot
 ///        ROS IP  192.168.11.20                      [ Edit ]
+///     Robots
 ///     +----------------------+   +----------------------+
 ///     |       [picture]      |   |       [picture]      |
 ///     |  SOBIT HOME          |   |  SOBIT LIGHT         |
 ///     |  /sobit_home · 3 cam |   |  /sobit_light · 4 cam|
+///     +----------------------+   +----------------------+
+///     Hands only   (profiles with modelAtTrackingOrigin: YUBI, EN02-OP)
 ///     +----------------------+   +----------------------+
 ///              Point at a robot and pull the trigger
 ///
@@ -42,6 +45,9 @@ public partial class RobotSelectionHud : MonoBehaviour
     const float InitialsBackgroundRatio = 0.35f;   // accent colour darkened behind the initials
     static readonly Color TagTextColor = new Color(0.05f, 0.08f, 0.12f, 1f);
     const int MaxColumns = 3;
+    // Section labels above the robot cards and the hands-only cards (height in body fonts, gap between sections in mm).
+    const string RobotsSection = "Robots", HandsSection = "Hands only";
+    const float SectionLabelRatio = 1.8f, SectionGapMm = 120f;
     // Vertical position of the whole screen's centre relative to eye level (metres).
     const float CentreY = 0.1f;
 
@@ -103,11 +109,17 @@ public partial class RobotSelectionHud : MonoBehaviour
         float pictureH = pictureW * 0.75f;
         float cardH = CardPaddingMm + pictureH + 40f + title * 1.3f + body * 1.4f + CardPaddingMm;
 
-        int n = _all.Count + 1;   // + the "Add robot" card
-        int cols = Mathf.Min(n, MaxColumns);
-        int rows = Mathf.CeilToInt(n / (float)cols);
+        // Two sections: robots (+ "Add robot"), then the hands-only profiles (no robot body).
+        var robotCards = new List<RobotProfile>();
+        var handCards = new List<RobotProfile>();
+        foreach (var r in _all) (r.modelAtTrackingOrigin ? handCards : robotCards).Add(r);
+        int nRobots = robotCards.Count + 1;   // + the "Add robot" card
+        int cols = Mathf.Min(Mathf.Max(nRobots, handCards.Count), MaxColumns);
         float gridW = cols * CardWidthMm + (cols - 1) * CardGapMm;
-        float gridH = rows * cardH + (rows - 1) * CardGapMm;
+        float sectionH = body * SectionLabelRatio;
+        float GridH(int count) { int rows = Mathf.CeilToInt(count / (float)cols); return rows * cardH + (rows - 1) * CardGapMm; }
+        float gridH = sectionH + GridH(nRobots);
+        if (handCards.Count > 0) gridH += SectionGapMm + sectionH + GridH(handCards.Count);
 
         float headingH = title * TitleFontScale * 1.4f;
         float pad = BackdropPaddingMm;
@@ -138,19 +150,32 @@ public partial class RobotSelectionHud : MonoBehaviour
         BuildIpRow(row.rectTransform, body, title);
         top += IpRowHeightMm + 120f;
 
-        // Robot cards, then "Add robot"
-        for (int i = 0; i < n; i++)
+        // Robot cards and "Add robot", then the hands-only cards, each under a section label.
+        float sectionLeft = (widthMm - gridW) / 2f;
+        void Section(string label, int count, System.Func<int, Button> card)
         {
-            int r = i / cols, c = i % cols;
-            int inRow = Mathf.Min(cols, n - r * cols);
-            float rowW = inRow * CardWidthMm + (inRow - 1) * CardGapMm;
-            float left = (widthMm - rowW) / 2f + c * (CardWidthMm + CardGapMm);
-            var card = i < _all.Count
-                ? BuildCard(root, _all[i], pictureW, pictureH, body, title)
-                : BuildAddCard(root, pictureW, pictureH, body, title);
-            HudUi.Place((RectTransform)card.transform, left, top + r * (cardH + CardGapMm), CardWidthMm, cardH);
+            var heading = HudUi.Label(root, "Section " + label, label, body, TextAlignmentOptions.Left);
+            heading.fontStyle = FontStyles.Bold;
+            heading.color = HudTheme.Muted;
+            HudUi.Place(heading.rectTransform, sectionLeft, top, gridW, sectionH);
+            top += sectionH;
+            for (int i = 0; i < count; i++)
+            {
+                int r = i / cols, c = i % cols;
+                float left = sectionLeft + c * (CardWidthMm + CardGapMm);
+                HudUi.Place((RectTransform)card(i).transform, left, top + r * (cardH + CardGapMm), CardWidthMm, cardH);
+            }
+            top += GridH(count);
         }
-        top += gridH + 40f;
+        Section(RobotsSection, nRobots, i => i < robotCards.Count
+            ? BuildCard(root, robotCards[i], pictureW, pictureH, body, title)
+            : BuildAddCard(root, pictureW, pictureH, body, title));
+        if (handCards.Count > 0)
+        {
+            top += SectionGapMm;
+            Section(HandsSection, handCards.Count, i => BuildCard(root, handCards[i], pictureW, pictureH, body, title));
+        }
+        top += 40f;
 
         _hint = HudUi.Label(root, "Hint", HintText, body);
         _hint.color = HudTheme.Muted;

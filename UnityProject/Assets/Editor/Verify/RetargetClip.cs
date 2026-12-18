@@ -1,6 +1,6 @@
 // Live demo of hand retargeting as seen in the Quest (VERIFY_LIVE=1, sobits_teleop robot_name:=yubi_floating + fake_quest_app --hands both):
 // the app's hand meshes are posed from the same /<ns>/quest/hand/*/joints the retargeting reads (no hand tracking in
-// the editor; the app's input is Hand), the End effector only (YUBI) model follows the sim's /tf, the head camera image the sim.
+// the editor; the app's input is Hand), the YUBI (hands only) model follows the sim's /tf, the head camera image the sim.
 // Frames: first-person view from the fake headset and a close-up of the right hand, under <shots>/retarget/frames.
 using System;
 using System.Collections;

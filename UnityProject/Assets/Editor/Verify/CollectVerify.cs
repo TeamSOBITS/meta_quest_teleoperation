@@ -1,4 +1,4 @@
-// Verify harness: data collection without a robot (End effector only (YUBI) profile). Offline: the profile, the bar's
+// Verify harness: data collection without a robot (YUBI (hands only) profile). Offline: the profile, the bar's
 // Input (while hand_retarget publishes) and Record / Save / Discard (while a recorder publishes; injected) and the rules behind them. Live (VERIFY_LIVE=1,
 // sobits_teleop.launch.py robot_name:=yubi_floating record:=true running): the Input button switches hand_retarget, Record / Save make an
 // episode through quest_record_bridge, pictures in $VERIFY_SHOTS/collect.
@@ -80,15 +80,15 @@ public static class CollectVerify
         Check(p != null && p.robotNamespace == "yubi_floating" && p.HasModel && p.modelAtTrackingOrigin && p.cameras.Length == 3
               && p.FirstPersonCamera != null && p.FirstPersonCamera.topicSuffix.StartsWith("head_camera/")
               && p.vlaStatusSuffixes.SequenceEqual(new[] { RosNames.CollectionStatus }),
-              $"End effector only (YUBI) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras");
+              $"YUBI (hands only) profile: ns {p?.robotNamespace}, {p?.cameras.Length} cameras");
         var scene = File.ReadAllText("Assets/Scenes/RobotSelectionScene.unity");
         string guid = AssetDatabase.AssetPathToGUID(Asset);
-        Check(scene.Contains(guid), "End effector only (YUBI) is on the robot selection screen");
+        Check(scene.Contains(guid), "YUBI (hands only) is on the robot selection screen");
         var en02 = AssetDatabase.LoadAssetAtPath<RobotProfile>(En02Asset);
         Check(en02 != null && en02.robotNamespace == "en02_op_floating" && en02.HasModel
               && en02.modelAtTrackingOrigin && en02.cameras.Length == 3
               && scene.Contains(AssetDatabase.AssetPathToGUID(En02Asset)),
-              $"End effector only (EN02-OP) profile on the selection screen: ns {en02?.robotNamespace}, model {en02?.HasModel}");
+              $"EN02-OP (hands only) profile on the selection screen: ns {en02?.robotNamespace}, model {en02?.HasModel}");
     }
 
     // Offline stand-ins for the right hand_retarget status and the recorder / deploy status.
@@ -175,7 +175,7 @@ public static class CollectVerify
             yield break;
         }
         Check(save != null && !save.interactable && discard != null && !discard.interactable, "Save / Discard disabled with no episode");
-        Check(LayoutVerifier.Inspect("YUBI_FLOATING", "collect buttons"), "End effector only (YUBI): no overlap, inside +/-45 deg");
+        Check(LayoutVerifier.Inspect("YUBI_FLOATING", "collect buttons"), "YUBI (hands only): no overlap, inside +/-45 deg");
         {   // blockColumns 3: one row as on SOBIT HOME, left hand | head | right hand
             var ps = Object.FindFirstObjectByType<ImageSubscriber>().Panels.Where(pp => pp.Visible).OrderBy(pp => pp.transform.localPosition.x).ToList();
             float dy = ps.Count == 3 ? Mathf.Abs(ps[0].transform.localPosition.y - ps[2].transform.localPosition.y) : -1f;
@@ -384,7 +384,7 @@ public static class CollectVerify
         return model;
     }
 
-    // The operator's hand models see-through over the grippers: default half for the End effector only profiles, the bar's steps, kept per
+    // The operator's hand models see-through over the grippers: default half for the hands-only profiles, the bar's steps, kept per
     // robot, the original hand material back at 0. Pictures: the left hand mesh (bind pose, no tracking in the editor)
     // placed on the left gripper at 25 / 50 / 100 %.
     static void HandModelChecks(RobotModel model)

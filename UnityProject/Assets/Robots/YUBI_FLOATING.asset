@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1927103ba94d4e0c87f6598558be81b6, type: 3}
   m_Name: YUBI_FLOATING
   m_EditorClassIdentifier: 
-  displayName: End effector only (YUBI)
+  displayName: YUBI
   picture: {fileID: 2800000, guid: 82afa01f59164b81a084aae134b9de09, type: 3}
   robotNamespace: yubi_floating
   sceneName: TeleopScene
