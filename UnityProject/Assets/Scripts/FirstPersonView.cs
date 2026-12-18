@@ -36,7 +36,7 @@ public partial class FirstPersonView : MonoBehaviour
     const float NearClip = 0.1f;
     // The camera blocks' card (CameraCard.Style.Block) shrinks with the distance ratio quad / block distance.
     const float CardScale = QuadDistance / HudTheme.ReferenceDistance;
-    const float WaitingFontRatio = 3f;   // "Waiting for head camera" in the card's name font size x this
+    const float WaitingFontRatio = 3f / CameraCard.NameScale;   // "Waiting for head camera": 3x the title font
     const float LogSeconds = 5f;
 
     // Set by the launch intent (autonomous tests): "firstperson" (model on + first-person layout),

@@ -26,6 +26,7 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 /// </summary>
 public class CameraCard : MonoBehaviour
 {
+    public const float NameScale = 0.7f;   // camera name = the title font x this (smaller than the ROS IP line)
     /// <summary>Sizes in mm. <see cref="Block"/> is the camera blocks' look at a scale (1 = block distance).</summary>
     public struct Style
     {
@@ -47,7 +48,7 @@ public class CameraCard : MonoBehaviour
             PadMm = HudTheme.CardPadding * scale,
             RadiusMm = HudTheme.CardRadius * scale,
             OutlineMm = HudTheme.CardOutlineMargin * scale,
-            NameFontMm = HudTheme.TitleFont * HudUi.MmPerMetre * scale,
+            NameFontMm = HudTheme.TitleFont * NameScale * HudUi.MmPerMetre * scale,
             NameGapMm = HudTheme.LabelGap * HudUi.MmPerMetre * scale,
             WaitingText = "Waiting",
             WaitingFontMm = HudTheme.BodyFont * HudUi.MmPerMetre * scale,

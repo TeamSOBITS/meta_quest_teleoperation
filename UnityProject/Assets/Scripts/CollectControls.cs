@@ -1,6 +1,7 @@
 using RosMessageTypes.Std;
 using Unity.Robotics.ROSTCPConnector;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
 
 /// <summary>
 /// The bar's Input switch and Record / Save / Discard, for every robot: publishes the teleoperation input
@@ -8,6 +9,8 @@ using UnityEngine;
 /// the recorder commands (sobits_teleop quest_record_bridge), both std_msgs/String under the robot namespace
 /// (TeleopConventions.TeleopInputTopic / RecordCommandTopic). The input is published only once chosen here (kept
 /// per robot); until then the switch shows the hand_retarget nodes' own input (<see cref="NodeInput"/>).
+/// The input follows what the headset tracks: picking up the controllers selects controller, putting them down
+/// (hand tracking) selects hand; the switch still overrides until the next change.
 /// Lives next to QuestControllerPublisher and follows its namespace and Control robot switch.
 /// </summary>
 public class CollectControls : MonoBehaviour
@@ -48,6 +51,20 @@ public class CollectControls : MonoBehaviour
     {
         _controller = GetComponent<QuestControllerPublisher>();
         _ros = _controller.ros;
+    }
+
+    void OnEnable()
+    {
+        XRInputModalityManager.currentInputMode.Subscribe(OnInputModeChanged);
+        OnInputModeChanged(XRInputModalityManager.currentInputMode.Value);
+    }
+
+    void OnDisable() => XRInputModalityManager.currentInputMode.Unsubscribe(OnInputModeChanged);
+
+    void OnInputModeChanged(XRInputModalityManager.InputMode mode)
+    {
+        if (mode == XRInputModalityManager.InputMode.TrackedHand) SetInput(TeleopConventions.InputHand);
+        else if (mode == XRInputModalityManager.InputMode.MotionController) SetInput(TeleopConventions.InputController);
     }
 
     public void SetInput(string input)
@@ -103,6 +120,9 @@ public class CollectControls : MonoBehaviour
         _inputTopic = prefix + TeleopConventions.TeleopInputTopic;
         _recordTopic = prefix + TeleopConventions.RecordCommandTopic;
         _chosen = PlayerPrefs.HasKey(PrefKey + _ns) ? PlayerPrefs.GetString(PrefKey + _ns) : null;
+        var mode = XRInputModalityManager.currentInputMode.Value;   // what is tracked now beats the saved choice
+        if (mode == XRInputModalityManager.InputMode.TrackedHand) _chosen = TeleopConventions.InputHand;
+        else if (mode == XRInputModalityManager.InputMode.MotionController) _chosen = TeleopConventions.InputController;
         _registered = false;
     }
 
