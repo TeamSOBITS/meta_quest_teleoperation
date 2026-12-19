@@ -9,10 +9,13 @@ whose joint differs (parent or origin, e.g. hand_*_end_effector_link) get a copy
 RobotModel pins the shared link to that copy while the variant is active. Materials missing in BASE are copied.
 Prints the variant's subtree roots (links only in VARIANT whose parent is in BASE): RobotProfile.handVariants.roots.
 """
+import os
 import copy
 import sys
 import xml.etree.ElementTree as ET
 
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def joint_key(j):
     o = j.find('origin')
@@ -61,7 +64,8 @@ def main(base_path, variant_path, name, out_path):
         j.find('parent').set('link', dup.get(parent, parent))
         base.append(j)
 
-    base.insert(0, ET.Comment(f' variant "{name}" merged from {variant_path} by tools/merge_hand_variant.py '))
+    src = os.path.relpath(os.path.abspath(variant_path), REPO)  # repo-relative: no home paths in committed URDFs
+    base.insert(0, ET.Comment(f' variant "{name}" merged from {src} by tools/merge_hand_variant.py '))
     base_tree.write(out_path, xml_declaration=True, encoding='utf-8')
     roots = [n for n in only if n in vjoints and vjoints[n].find('parent').get('link') in blinks]
     print(f'{len(only)} variant links, {len(shared)} shared links copied as __{name}: {shared}')

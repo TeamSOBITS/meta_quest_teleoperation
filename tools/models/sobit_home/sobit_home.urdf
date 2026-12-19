@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot name="sobit_home">
-  <!-- variant "yubi" merged from /home/rg-station-04-keith/Documents/meta_quest_teleoperation/tools/models/sobit_home/sobit_home.yubi.urdf by tools/merge_hand_variant.py --><material name="wheel">
+  <!-- variant "yubi" merged from tools/models/sobit_home/sobit_home.yubi.urdf by tools/merge_hand_variant.py --><material name="wheel">
     <color rgba="0.2 0.2 0.2 1.0" />
   </material>
   <material name="black">
@@ -54,7 +54,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/body/mobile_platform_bottom.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/body/mobile_platform_bottom.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -80,7 +80,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/body/mobile_platform_middle.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/body/mobile_platform_middle.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -106,7 +106,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/body/mobile_platform_top.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/body/mobile_platform_top.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -133,7 +133,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/body/mobile_platform_cover.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/body/mobile_platform_cover.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -187,7 +187,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -213,7 +213,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -239,7 +239,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -265,7 +265,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -294,7 +294,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -323,7 +323,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -352,7 +352,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -381,7 +381,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_steer.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -409,7 +409,7 @@
     <visual>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="wheel" />
     </visual>
@@ -438,7 +438,7 @@
     <visual>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="wheel" />
     </visual>
@@ -467,7 +467,7 @@
     <visual>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="wheel" />
     </visual>
@@ -496,7 +496,7 @@
     <visual>
       <origin rpy="1.570796326795 0.0 3.14159265359" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/wheel/wheel_drive.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="wheel" />
     </visual>
@@ -599,7 +599,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/lidar_stand_edge.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/lidar_stand_edge.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -625,7 +625,7 @@
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
         
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/urg_node/share/urg_node/meshes/hokuyo_ust.stl" />
+        <mesh filename="package://urg_node/meshes/hokuyo_ust.stl" />
       </geometry>
       <material name="dark_grey" />
     </visual>
@@ -687,7 +687,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/lidar_stand_edge.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/lidar_stand_edge.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -713,7 +713,7 @@
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
         
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/urg_node/share/urg_node/meshes/hokuyo_ust.stl" />
+        <mesh filename="package://urg_node/meshes/hokuyo_ust.stl" />
       </geometry>
       <material name="dark_grey" />
     </visual>
@@ -776,7 +776,7 @@
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0152 0.0 -0.53303" />
       <geometry>
         
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/body/lift_w_cover.stl" />
+        <mesh filename="package://sobit_home_description/meshes/body/lift_w_cover.stl" />
         
       </geometry>
       <material name="black" />
@@ -804,14 +804,14 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/body/linear_actuator.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/body/linear_actuator.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="grey" />
     </visual>
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.178 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/body/body_cover.dae" />
+        <mesh filename="package://sobit_home_description/meshes/body/body_cover.dae" />
       </geometry>
     </visual>
     <collision>
@@ -845,7 +845,7 @@
     <visual>
       <origin rpy="0.0 3.14159265359 -1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_scapula.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_scapula.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -874,7 +874,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_shoulder.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_shoulder.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -902,7 +902,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="-0.051 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_upper_roll.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_upper_roll.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -930,7 +930,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 -0.00765 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_upper_flex.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_upper_flex.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -958,7 +958,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 -0.0510" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_elbow.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_elbow.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -986,7 +986,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_lower_bottom.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_lower_bottom.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1014,7 +1014,7 @@
     <visual>
       <origin rpy="0.0 -1.570796326795 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_wrist_tilt.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_wrist_tilt.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1042,7 +1042,7 @@
     <visual>
       <origin rpy="0.0 1.570796326795 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_wrist_roll.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_wrist_roll.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1130,7 +1130,7 @@
     <visual>
       <origin rpy="0.0 -1.570796326795 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/hand_cam_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/hand_cam_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1153,7 +1153,7 @@
     <visual>
       <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/cam_elp.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/cam_elp.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1182,7 +1182,7 @@
     <visual>
       <origin rpy="0.0 0.0 -1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_scapula.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_scapula.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1211,7 +1211,7 @@
     <visual>
       <origin rpy="0.0 0.0 -1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_shoulder.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_shoulder.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1239,7 +1239,7 @@
     <visual>
       <origin rpy="3.14159265359 0.0 -1.570796326795" xyz="-0.051 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_upper_roll.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_upper_roll.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1267,7 +1267,7 @@
     <visual>
       <origin rpy="-3.14159265359 0.0 -1.570796326795" xyz="0.0 0.00765 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_upper_flex.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_upper_flex.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1295,7 +1295,7 @@
     <visual>
       <origin rpy="0.0 0.0 -1.570796326795" xyz="0.0 0.0 -0.0510" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_elbow.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_elbow.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1323,7 +1323,7 @@
     <visual>
       <origin rpy="0.0 0.0 -1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_lower_bottom.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_lower_bottom.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1351,7 +1351,7 @@
     <visual>
       <origin rpy="0.0 1.570796326795 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_wrist_tilt.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_wrist_tilt.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1379,7 +1379,7 @@
     <visual>
       <origin rpy="0.0 -1.570796326795 -1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/arm/arm_wrist_roll.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/arm/arm_wrist_roll.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1467,7 +1467,7 @@
     <visual>
       <origin rpy="0.0 -1.570796326795 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/hand_cam_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/hand_cam_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1490,7 +1490,7 @@
     <visual>
       <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/cam_elp.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/cam_elp.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1519,7 +1519,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1542,7 +1542,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 1.9896753472735356 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1564,7 +1564,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1593,7 +1593,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1625,7 +1625,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1647,7 +1647,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1676,7 +1676,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1706,7 +1706,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1735,7 +1735,7 @@
     <visual>
       <origin rpy="-1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1852,7 +1852,7 @@
     <visual>
       <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/hand_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1875,7 +1875,7 @@
     <visual>
       <origin rpy="1.5707963267948966 -1.9896753472735356 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/switching_gear.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1897,7 +1897,7 @@
     <visual>
       <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1926,7 +1926,7 @@
     <visual>
       <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1958,7 +1958,7 @@
     <visual>
       <origin rpy="1.5707963267948966 -1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/switching_gear_m.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -1980,7 +1980,7 @@
     <visual>
       <origin rpy="1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/middle_pharanx_m.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -2009,7 +2009,7 @@
     <visual>
       <origin rpy="1.5707963267948966 1.5707963267948966 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/distal_pharanx_m.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -2039,7 +2039,7 @@
     <visual>
       <origin rpy="1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/thumb_middle_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -2068,7 +2068,7 @@
     <visual>
       <origin rpy="1.5707963267948966 0.0 0.0" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/en02_op_description/share/en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://en02_op_description/meshes/thumb_distal_pharanx.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -2197,7 +2197,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/head/neck_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/head/neck_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -2224,7 +2224,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/head/neck.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/head/neck.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -2251,28 +2251,28 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/head/head.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/head/head.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/head/ear.dae" />
+        <mesh filename="package://sobit_home_description/meshes/head/ear.dae" />
       </geometry>
       
     </visual>
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.07815 0.05 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/head/eye.dae" />
+        <mesh filename="package://sobit_home_description/meshes/head/eye.dae" />
       </geometry>
       
     </visual>
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.07815 -0.05 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/head/eye.dae" />
+        <mesh filename="package://sobit_home_description/meshes/head/eye.dae" />
       </geometry>
       
     </visual>
@@ -2316,7 +2316,7 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/mic_base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/mic_base.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
@@ -2337,14 +2337,14 @@
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/mic_rode.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/mic_rode.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="black" />
     </visual>
     <visual>
       <origin rpy="0.0 0.0 1.570796326795" xyz="0.0 0.0 0.0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/sensor/mic_mount.dae" />
+        <mesh filename="package://sobit_home_description/meshes/sensor/mic_mount.dae" />
       </geometry>
       
     </visual>
@@ -2377,7 +2377,7 @@
     <visual>
       <origin rpy="1.5707963267948966 0 1.5707963267948966" xyz="0.00987 -0.02 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/realsense2_description/share/realsense2_description/meshes/d415.stl" />
+        <mesh filename="package://realsense2_description/meshes/d415.stl" />
       </geometry>
       <material name="aluminum" />
     </visual>
@@ -3164,7 +3164,7 @@
     <visual>
       <origin rpy="0.0 0.0 0.0" xyz="0.0543 0.0 -0.0014" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/hand/yubi/flange_sobit_home.STL" />
+        <mesh filename="package://sobit_home_description/meshes/hand/yubi/flange_sobit_home.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
@@ -3190,19 +3190,19 @@
     
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/gripper_body.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/gripper_body.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/gripper_servo.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/gripper_servo.STL" />
       </geometry>
       <material name="yubi_servo" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/gripper_metal.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/gripper_metal.STL" />
       </geometry>
       <material name="yubi_metal" />
     </visual>
@@ -3228,7 +3228,7 @@
     
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/camera_elp.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/camera_elp.STL" />
       </geometry>
       <material name="yubi_camera" />
     </visual>
@@ -3254,212 +3254,212 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link.STL" />
       </geometry>
       <material name="yubi_red" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_metal.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_metal.STL" />
       </geometry>
       <material name="yubi_metal" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_black.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_black.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_0.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_0.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_1.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_1.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_2.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_2.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_3.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_3.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_4.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_4.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_5.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_5.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_6.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_6.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_7.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_7.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_8.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_8.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_9.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_9.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_10.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_10.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_11.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_11.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_12.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_12.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_13.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_13.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_14.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_14.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_15.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_15.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_16.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_16.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_17.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_17.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_18.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_18.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_19.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_19.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_20.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_20.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_21.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_21.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_22.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_22.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_23.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_23.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_24.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_24.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_25.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_25.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_26.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_26.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_27.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_27.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_28.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_28.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_29.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_29.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_30.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_30.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_right_finger_link_col_31.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_right_finger_link_col_31.STL" />
       </geometry>
     </collision>
     <inertial>
@@ -3487,212 +3487,212 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link.STL" />
       </geometry>
       <material name="yubi_red" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_metal.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_metal.STL" />
       </geometry>
       <material name="yubi_metal" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_black.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_black.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_0.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_0.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_1.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_1.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_2.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_2.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_3.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_3.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_4.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_4.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_5.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_5.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_6.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_6.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_7.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_7.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_8.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_8.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_9.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_9.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_10.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_10.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_11.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_11.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_12.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_12.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_13.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_13.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_14.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_14.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_15.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_15.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_16.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_16.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_17.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_17.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_18.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_18.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_19.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_19.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_20.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_20.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_21.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_21.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_22.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_22.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_23.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_23.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_24.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_24.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_25.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_25.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_26.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_26.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_27.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_27.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_28.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_28.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_29.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_29.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_30.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_30.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_left_left_finger_link_col_31.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_left_left_finger_link_col_31.STL" />
       </geometry>
     </collision>
     <inertial>
@@ -3720,7 +3720,7 @@
     <visual>
       <origin rpy="0.0 0.0 0.0" xyz="0.0543 0.0 -0.0014" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/sobit_home_description/share/sobit_home_description/meshes/hand/yubi/flange_sobit_home.STL" />
+        <mesh filename="package://sobit_home_description/meshes/hand/yubi/flange_sobit_home.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
@@ -3746,19 +3746,19 @@
     
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/gripper_body.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/gripper_body.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/gripper_servo.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/gripper_servo.STL" />
       </geometry>
       <material name="yubi_servo" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/gripper_metal.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/gripper_metal.STL" />
       </geometry>
       <material name="yubi_metal" />
     </visual>
@@ -3784,7 +3784,7 @@
     
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/camera_elp.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/camera_elp.STL" />
       </geometry>
       <material name="yubi_camera" />
     </visual>
@@ -3810,212 +3810,212 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link.STL" />
       </geometry>
       <material name="yubi_red" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_metal.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_metal.STL" />
       </geometry>
       <material name="yubi_metal" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_black.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_black.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_0.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_0.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_1.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_1.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_2.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_2.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_3.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_3.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_4.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_4.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_5.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_5.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_6.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_6.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_7.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_7.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_8.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_8.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_9.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_9.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_10.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_10.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_11.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_11.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_12.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_12.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_13.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_13.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_14.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_14.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_15.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_15.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_16.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_16.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_17.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_17.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_18.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_18.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_19.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_19.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_20.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_20.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_21.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_21.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_22.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_22.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_23.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_23.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_24.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_24.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_25.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_25.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_26.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_26.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_27.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_27.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_28.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_28.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_29.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_29.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_30.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_30.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_right_finger_link_col_31.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_right_finger_link_col_31.STL" />
       </geometry>
     </collision>
     <inertial>
@@ -4043,212 +4043,212 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link.STL" />
       </geometry>
       <material name="yubi_red" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_metal.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_metal.STL" />
       </geometry>
       <material name="yubi_metal" />
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_black.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_black.STL" />
       </geometry>
       <material name="yubi_black" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_0.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_0.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_1.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_1.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_2.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_2.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_3.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_3.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_4.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_4.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_5.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_5.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_6.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_6.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_7.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_7.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_8.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_8.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_9.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_9.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_10.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_10.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_11.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_11.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_12.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_12.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_13.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_13.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_14.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_14.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_15.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_15.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_16.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_16.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_17.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_17.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_18.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_18.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_19.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_19.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_20.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_20.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_21.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_21.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_22.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_22.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_23.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_23.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_24.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_24.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_25.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_25.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_26.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_26.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_27.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_27.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_28.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_28.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_29.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_29.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_30.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_30.STL" />
       </geometry>
     </collision>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="file:///home/rg-station-04-keith/colcon_ws/install/yubi_description/share/yubi_description/meshes/lab/hand_right_left_finger_link_col_31.STL" />
+        <mesh filename="package://yubi_description/meshes/lab/hand_right_left_finger_link_col_31.STL" />
       </geometry>
     </collision>
     <inertial>
