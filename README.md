@@ -33,6 +33,7 @@ On the ROS side it uses [TeamSOBITS/ros_tcp_endpoint](https://github.com/TeamSOB
 - HUD bar, the same for every robot: a header (robot name, CONTROL ON · VIEWS LOCKED / ROBOT PAUSED · EDIT VIEWS (views move and resize only with control off, so arranging them never moves the robot), ROS IP, VLA status, connection, Edit, ← Robots) and four sections. CONTROL: Control robot (starts publishing `/<ns>/joy` and TF after a 2 s countdown), Lazy follow, Input (controller / hand, while `hand_retarget` runs). VIEW: Camera layout (Blocks / First person), Robot model and its opacity, Hands opacity, Recenter, Passthrough. CAMERAS: camera toggles, Compressed, Reset layout. RECORD: Record / Save / Discard while a recorder runs (`quest_record_bridge`)
 - The menu button or a palm-facing pinch gesture shows/hides the HUD bar; a status strip is shown while the bar is hidden
 - Hands-only profiles (YUBI, EN02-OP; no robot): `base_footprint` is where you stand, facing where you look, at the last recenter (robot screen start, Meta button long-press, Recenter); every head, controller and hand pose sent is relative to it
+- Hands-only profiles, controllers: with Control on, the sticks move you through the world like SOBIT HOME's base (left stick = forward / sideways, right stick left / right = turn about the head), each stick only with its trigger released (trigger + stick is the grip blend in `sobits_teleop`); with hand tracking nothing moves
 - First-person layout: head camera at its true field of view, hand-camera cards, arm target markers, base velocity arrow, head-lag outline
 
 <p align="center"><img src="media/readme/first_person.png" width="640"><br><sub>First-person layout: head camera at its true field of view.</sub></p>
@@ -131,9 +132,10 @@ Unity Hub is available on all major OSes. Below is how to install it on Linux (U
     $ cd ~/colcon_ws/src/
     ```
 
-2. Clone ROS TCP Endpoint:
+2. Clone `sobits_teleop`, which launches the endpoint, and run its `install.sh` (it clones ROS TCP Endpoint, `sobits_interfaces` and the other dependencies):
     ```sh
-    $ git clone https://github.com/TeamSOBITS/ros_tcp_endpoint.git
+    $ git clone -b jazzy-devel https://github.com/TeamSOBITS/sobits_teleop.git
+    $ cd sobits_teleop/ && bash install.sh && cd ..
     ```
 
 3. Build the packages:
@@ -155,7 +157,7 @@ Start the TCP Endpoint on the ROS side through `sobits_teleop`:
 ```sh
 $ ros2 launch sobits_teleop sobits_teleop.launch.py device:=quest use_sim_time:=true use_moveit:=true use_servo:=true
 ```
-For SOBIT LIGHT, add `robot_name:=sobit_light`. `use_sim_time:=true` is for the simulation (Gazebo).
+For SOBIT LIGHT, add `robot_name:=sobit_light`; for the hands-only profiles, `robot_name:=en02_op_floating` / `yubi_floating` (see `sobits_teleop`'s README). `use_sim_time:=true` is for the simulation (any simulator).
 The ROS IP is set inside the app (robot selection screen), not in the Unity scene, so nothing needs to be configured in Unity.
 
 <p align="right">(<a href="#readme-top">Back to top</a>)</p>
@@ -192,12 +194,14 @@ Steps to add a robot model.
    - `<robot>.urdf`: URDF generated from xacro
    - `src/`: only the meshes the URDF references (git-ignored). Own package under `src/meshes/<rel>`, other packages under `src/ext/<pkg>/<rel>`
    - `budget.json`: per-mesh triangle targets
+
+   A robot with several end effectors keeps them in one model: `tools/merge_hand_variant.py BASE.urdf VARIANT.urdf NAME OUT.urdf` adds a variant (e.g. `sobit_home.urdf` = EN02-OP + YUBI) and prints the subtree roots for `RobotProfile.handVariants`.
 2. Decimate the meshes (a venv with `numpy trimesh fast-simplification pycollada` is required):
    ```sh
    $ python3 tools/decimate_meshes.py --robot <robot>
    ```
    Output goes to `tools/models/<robot>/meshes_lod/`.
-3. In Unity, run the menu `Robots -> Build <robot> model` to generate the model prefab (currently SOBIT HOME / SOBIT LIGHT).
+3. In Unity, run the menu `Robots -> Build <robot> model` to generate the model prefab (currently SOBIT HOME / SOBIT LIGHT / YUBI floating / EN02-OP floating).
 4. Fill in the `RobotProfile` asset (frames: camera, pan, tilt; cameras; arms; `odomSuffix`; `vlaStatusSuffixes`: status topics of the VLA stage nodes relative to the namespace, `vla_rosbag_collection/status` and `sobits_vla_deploy/status`, empty = no VLA badge).
 5. Run `Robots -> Validate profiles`.
 
@@ -208,7 +212,8 @@ Tests run against the Gazebo simulations in the ROS container.
 
 - `tools/sim.sh home|light|status`: start the simulation and `sobits_teleop` (SOBIT HOME / SOBIT LIGHT) and check its status
 - `tools/verify.sh --sync --all`: sync to a scratch copy and run all Editor verification suites headlessly (the Unity Editor must not have the project open)
-- `tools/device.sh launch [--robot SOBIT_HOME|SOBIT_LIGHT] [--viewmode blocks|model|firstperson] ...`: launch the app on the headset (`logs`, `stop`, etc. are also available)
+- `tools/device.sh launch [--robot SOBIT_HOME|SOBIT_LIGHT|EN02_OP_FLOATING|YUBI_FLOATING] [--viewmode blocks|model|firstperson] ...`: launch the app on the headset (`--robot` = the profile asset name; `logs`, `stop`, etc. are also available)
+- `tools/fake_quest_app.py`: a stand-in for the app on the ROS-TCP link (TF, `/<ns>/joy`, tracked hands; run inside the ROS container, `--help` for the options)
 
 <p align="right">(<a href="#readme-top">Back to top</a>)</p>
 

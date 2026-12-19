@@ -30,9 +30,10 @@ ROS側は[TeamSOBITS/ros_tcp_endpoint](https://github.com/TeamSOBITS/ros_tcp_end
 
 **ロボット画面**
 - カメラ画像はアーチ状に並んだブロックとして表示．レイアウトモード（Control robotオフ）でコントローラまたは手でドラッグ・サイズ変更・名前変更（Rename）が可能
-- HUDバー（全ロボット共通）: ヘッダ（ロボット名，CONTROL ON / LAYOUT MODE，ROS IP，VLA状態，接続状態，Edit，← Robots）と4つのセクション．CONTROL: Control robot（オンにすると2秒のカウントダウン後に`/<ns>/joy`とTFの送信を開始），Lazy follow，Input（controller / hand，`hand_retarget`動作中のみ）．VIEW: Camera layout（Blocks / First person），Robot modelと不透明度，Hands不透明度，Recenter，Passthrough．CAMERAS: 各カメラのON/OFF，Compressed，Reset layout．RECORD: レコーダ動作中のみRecord / Save / Discard（`quest_record_bridge`）
+- HUDバー（全ロボット共通）: ヘッダ（ロボット名，CONTROL ON · VIEWS LOCKED / ROBOT PAUSED · EDIT VIEWS（ビューの移動・サイズ変更はControlオフの時のみなので，並べ替えでロボットが動くことはない），ROS IP，VLA状態，接続状態，Edit，← Robots）と4つのセクション．CONTROL: Control robot（オンにすると2秒のカウントダウン後に`/<ns>/joy`とTFの送信を開始），Lazy follow，Input（controller / hand，`hand_retarget`動作中のみ）．VIEW: Camera layout（Blocks / First person），Robot modelと不透明度，Hands不透明度，Recenter，Passthrough．CAMERAS: 各カメラのON/OFF，Compressed，Reset layout．RECORD: レコーダ動作中のみRecord / Save / Discard（`quest_record_bridge`）
 - メニューボタンまたは手のひらを向けてピンチするジェスチャでHUDバーを表示/非表示．バー非表示中はステータスストリップを表示
-- エンドエフェクタのみのプロファイル（ロボットなし）：`base_footprint` は最後のリセンタ（ロボット画面の開始，Metaボタン長押し，Recenter）時に立っている位置・向いている方向．送信する頭・コントローラ・手の姿勢はすべてこれ基準
+- エンドエフェクタのみのプロファイル（YUBI，EN02-OP．ロボットなし）：`base_footprint` は最後のリセンタ（ロボット画面の開始，Metaボタン長押し，Recenter）時に立っている位置・向いている方向．送信する頭・コントローラ・手の姿勢はすべてこれ基準
+- エンドエフェクタのみのプロファイル，コントローラ入力：Controlオンの間，スティックでSOBIT HOMEの台車のようにワールド内を移動（左スティック＝前後・左右，右スティック左右＝頭を中心に旋回）．各スティックはトリガーを離している時のみ有効（トリガー＋スティックは`sobits_teleop`のグリップブレンド）．ハンドトラッキング中は移動しない
 - First personレイアウト: 頭部カメラを実際の視野角で表示，ハンドカメラのカード，アームの目標マーカー，ベース速度の矢印，頭部の遅れを示すアウトライン
 
 <p align="center"><img src="media/readme/first_person.png" width="640"><br><sub>First personレイアウト: 頭部カメラを実際の視野角で表示．</sub></p>
@@ -132,9 +133,10 @@ Unity HubはどのOSでも使用できますが，ここではLinux(Ubuntu)にUn
     $ cd ~/colcon_ws/src/
     ```
 
-2. ROS TCP Endpointをcloneします．
+2. エンドポイントを起動する`sobits_teleop`をcloneし，その`install.sh`を実行します（ROS TCP Endpoint，`sobits_interfaces`などの依存パッケージもcloneされます）．
     ```sh
-    $ git clone https://github.com/TeamSOBITS/ros_tcp_endpoint.git
+    $ git clone -b jazzy-devel https://github.com/TeamSOBITS/sobits_teleop.git
+    $ cd sobits_teleop/ && bash install.sh && cd ..
     ```
 
 3. パッケージをコンパイルします．
@@ -156,7 +158,7 @@ ROS側で`sobits_teleop`からTCP Endpointを起動します．
 ```sh
 $ ros2 launch sobits_teleop sobits_teleop.launch.py device:=quest use_sim_time:=true use_moveit:=true use_servo:=true
 ```
-SOBIT LIGHTの場合は`robot_name:=sobit_light`を追加します．`use_sim_time:=true`はシミュレーション（Gazebo）用です．
+SOBIT LIGHTの場合は`robot_name:=sobit_light`を，エンドエフェクタのみのプロファイルでは`robot_name:=en02_op_floating` / `yubi_floating`を追加します（`sobits_teleop`のREADME参照）．`use_sim_time:=true`はシミュレーション（シミュレータ共通）用です．
 接続先のIPはUnityのシーンではなくアプリ内（ロボット選択画面のROS IP）で設定するため，Unity側での設定は不要です．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
@@ -193,12 +195,14 @@ IPはロボット選択画面のEditボタン，またはロボット画面のHU
    - `<robot>.urdf`: xacroから生成したURDF
    - `src/`: URDFが参照するメッシュのみ（git管理外）．自パッケージは`src/meshes/<rel>`，外部パッケージは`src/ext/<pkg>/<rel>`
    - `budget.json`: メッシュごとの三角形数の目標
+
+   複数のエンドエフェクタを持つロボットは1つのモデルにまとめます：`tools/merge_hand_variant.py BASE.urdf VARIANT.urdf NAME OUT.urdf`でバリアントを追加し（例：`sobit_home.urdf` = EN02-OP + YUBI），`RobotProfile.handVariants`用のサブツリーのルートを表示します．
 2. メッシュを軽量化します（venvに`numpy trimesh fast-simplification pycollada`が必要）．
    ```sh
    $ python3 tools/decimate_meshes.py --robot <robot>
    ```
    出力は`tools/models/<robot>/meshes_lod/`です．
-3. Unityのメニュー`Robots -> Build <robot> model`でモデルのプレハブを生成します（現在はSOBIT HOME / SOBIT LIGHT）．
+3. Unityのメニュー`Robots -> Build <robot> model`でモデルのプレハブを生成します（現在はSOBIT HOME / SOBIT LIGHT / YUBI floating / EN02-OP floating）．
 4. `RobotProfile`アセットを埋めます（フレーム: カメラ・パン・チルト，カメラ，アームなど，`odomSuffix`，`vlaStatusSuffixes`: 名前空間からの相対でVLAステージのノードのステータストピック`vla_rosbag_collection/status`と`sobits_vla_deploy/status`，空ならVLAバッジなし）．
 5. `Robots -> Validate profiles`でプロファイルを検証します．
 
@@ -209,7 +213,8 @@ IPはロボット選択画面のEditボタン，またはロボット画面のHU
 
 - `tools/sim.sh home|light|status`: シミュレーションと`sobits_teleop`の起動（SOBIT HOME / SOBIT LIGHT）と状態確認
 - `tools/verify.sh --sync --all`: スクラッチコピーに同期してEditor検証スイートをヘッドレスで全実行（Unity Editorでプロジェクトを開いていない状態で実行）
-- `tools/device.sh launch [--robot SOBIT_HOME|SOBIT_LIGHT] [--viewmode blocks|model|firstperson] ...`: 実機でアプリを起動（`logs`，`stop`なども利用可）
+- `tools/device.sh launch [--robot SOBIT_HOME|SOBIT_LIGHT|EN02_OP_FLOATING|YUBI_FLOATING] [--viewmode blocks|model|firstperson] ...`: 実機でアプリを起動（`--robot`はプロファイルのアセット名．`logs`，`stop`なども利用可）
+- `tools/fake_quest_app.py`: ROS-TCP接続上でアプリの代わりをする（TF，`/<ns>/joy`，トラッキングした手．ROSコンテナ内で実行，オプションは`--help`）
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
@@ -218,7 +223,7 @@ IPはロボット選択画面のEditボタン，またはロボット画面のHU
 - [ ] 疑似逆運動学の追加
 - [ ] Meta Questでの逆運動学の追加
 
-現時点のバッグや新規機能の依頼を確認するために[Issueページ][issues-url] をご覧ください．
+現時点のバグや新規機能の依頼を確認するために[Issueページ][issues-url] をご覧ください．
 
 <p align="right">(<a href="#readme-top">上に戻る</a>)</p>
 
